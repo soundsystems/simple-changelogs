@@ -47,3 +47,10 @@ ambiguous periods in the handoff. Set `completed` only after every intervening
 range and established mirror has been verified. Shallow history, missing
 release records, or another evidence gap keeps the initial backfill `partial`
 or `failed` until resolved.
+
+## Keyword Emphasis Backfill
+
+CMS emphasis is optional. When the user asks, follow "Keyword Emphasis
+Backfill" in `references/backfill.md`: add only `**` around existing noun
+phrases that name a feature, surface, page, or control in `summary` or
+`changes`, and verify that `/admin/changelog` shows no literal asterisks.

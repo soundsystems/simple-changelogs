@@ -9,6 +9,7 @@ reconstruction, or an authorized guidance audit examines released notes.
 - Historical Reconstruction
 - Guidance Audit Authority
 - Additional Approval for Semantic Changes
+- Keyword Emphasis Backfill
 - Audit Completion
 
 ## New Changelog Files
@@ -104,6 +105,12 @@ Do not ask twice for permission the user already granted for the exact work.
 
 When authority remains unclear, leave the source untouched, report the candidate
 and why it is not deterministic, and ask one bounded question.
+
+## Keyword Emphasis Backfill
+
+On the user's request only, wrap the smallest exact existing noun phrase
+naming a feature, surface, page, or control in `**`, about 1 to 3 per bullet,
+using the glossary. Do not reword. Check rendered pages show no literal `**`.
 
 ## Audit Completion
 

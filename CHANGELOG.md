@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.27.0 - 2026-12-08
+<!-- simple-changelogs-signature agent="Grok Bot" at="2026-12-08T18:29:51-06:00" -->
+
+- **Keyword emphasis glossary**:
+  - The skill already asks for sparse bold on the smallest exact product term
+    in release notes, such as **pitch fader**, **crossfader**, or **/admin**.
+    A project can now keep a glossary of its known feature and surface names in
+    `.simple-changelogs-glossary.json`. Agents consult it when choosing what to
+    bold and add new names as they appear.
+  - Existing released entries can be backfilled with bolding on request. The
+    backfill adds only the bold markers and does not reword anything.
+  - This release is guidance 27, so it is numbered 0.27.0.
+
 ## 0.26.2 - 2026-11-18
 
 - **Bug Fixes & Improvements**:

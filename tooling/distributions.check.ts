@@ -46,7 +46,10 @@ const toolingRoot = join(repositoryRoot, "tooling");
 // 192,740, skill-maintainer 119,559, CMS-only 74,438; support files Web+CMS
 // 351,391, skill-maintainer 334,820, mobile 334,770, full 334,760, Web
 // 334,759, CMS-only 276,110.
-const MAX_GUIDANCE_BYTES = 224 * 1024;
+// Raised from 224 KiB to 226 KiB for guidance 27 (keyword emphasis glossary and
+// backfill), after trimming the new prose: the full distribution was already
+// within 86 bytes of 224 KiB on main.
+const MAX_GUIDANCE_BYTES = 226 * 1024;
 const MAX_SUPPORT_BYTES = 384 * 1024;
 // Claude Code keeps only the first 5,000 tokens of a loaded skill after
 // compaction, so every SKILL.md stays at or under about 5,000 tokens: 17,500

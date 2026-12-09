@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## 0.27.0 - 2026-12-08
+<!-- simple-changelogs-signature agent="Grok Bot" at="2026-12-08T18:29:51-06:00" -->
+
+- Existing emphasis guidance, unchanged: `references/surface-design.md`
+  ("Inline emphasis") already says to render `**named term**` as semantic
+  strong emphasis, never expose raw delimiters, and use it "as a sparse scan
+  anchor for the smallest exact named product term"; `entry-classification.md`
+  says "Use emphasis sparingly for a real product term that helps readers
+  scan". This release fills the two gaps around it.
+- Gap 1, glossary: new "Feature and surface glossary" subsection in
+  `references/surface-design.md` (full, mobile, web, web-cms) defining
+  `.simple-changelogs-glossary.json` (`schemaVersion`, `features`,
+  `surfaces`). The CMS and skill-maintainer distributions get the same in
+  `references/backfill.md`, since they have no inline-emphasis section.
+- Gap 2, backfill: new "Keyword Emphasis Backfill" section in
+  `references/backfill.md` (all distributions) and `references/cms-backfill.md`
+  (web-cms).
+- Guidance 27 recorded in every `references/guidance-updates.md` with
+  `backfill="not-needed"`, because the update itself does not ask installed
+  repositories to backfill; the emphasis backfill is on user request. `Current
+  guidance version`, `changelog-provider.json` `guidanceVersion`,
+  `distribution-manifest.json`, and `GUIDANCE_VERSION` in `setup.ts` move from
+  26 to 27. Tests pinning the current guidance number updated to 27.
+- `MAX_GUIDANCE_BYTES` in `tooling/distributions.check.ts` raised from 224 KiB
+  to 226 KiB; the full distribution was within 86 bytes of 224 KiB on main.
+- Family version 0.27.0 (`0.<guidance>.<patch>`).
+
 ## 0.26.2 - 2026-11-18
 
 - Communication reference (`references/communication.md`,

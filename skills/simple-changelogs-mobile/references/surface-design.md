@@ -84,6 +84,13 @@ or transient control state.
 Keep emphasis accessible without relying on color alone, escape or render
 untrusted text safely, and cover plain text, repeated terms, malformed markers,
 and emphasized text containing reserved characters in renderer tests.
+### Feature and surface glossary
+
+`.simple-changelogs-glossary.json` may list known `features` and `surfaces`
+(`schemaVersion` 1). Read it before writing notes, add new names
+alphabetically, and create it from public history when missing. Emphasis
+guide only.
+
 ## Group titles and categories
 
 When `releaseNoteGrouping` is `product-areas`, use short user-facing product

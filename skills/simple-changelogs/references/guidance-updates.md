@@ -11,6 +11,7 @@ an unanswered prompt records nothing and may be asked again later.
 - Guidance 1 to 24
 - Guidance 25
 - Guidance 26
+- Guidance 27
 
 ## Guidance 1 to 24
 
@@ -98,3 +99,10 @@ prior-receipt digests and assembles the receipt at the negotiated version.
 Simple Changes still validates it.
 
 Policy files are unchanged and no backfill is needed.
+
+<!-- simple-changelogs-guidance-update version="27" kinds="behavior" backfill="not-needed" summary="Keyword emphasis: a project glossary, .simple-changelogs-glossary.json, lists known feature and surface names, and a keyword-emphasis backfill adds only bold markers when the user asks." -->
+## Guidance 27
+
+A project glossary, `.simple-changelogs-glossary.json`, now lists known
+feature and surface names for emphasis, and `references/backfill.md` has a
+keyword-emphasis backfill for existing entries on request.

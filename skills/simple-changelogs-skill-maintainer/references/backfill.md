@@ -30,3 +30,20 @@ backfill, the requested range is always the complete accessible history; a
 shallow clone, missing release records, or another evidence gap keeps the audit
 `partial` or `failed` until resolved. Use `deferred` or `declined` only for the
 user's actual disposition.
+
+## Keyword Emphasis and the Feature Glossary
+
+Emphasis follows the web distributions' inline-emphasis rule: `**named term**`
+renders as semantic strong emphasis, never as raw delimiters, and is a sparse
+scan anchor for the smallest exact named product term.
+
+A project may keep `.simple-changelogs-glossary.json` at the repository root
+with `schemaVersion` 1 and optional `features` and `surfaces` lists of known
+feature, surface, page, route, and control names. Read it before writing or
+backfilling notes, add new names in alphabetical order, and create it from the
+public history when missing. It guides emphasis only.
+
+Keyword emphasis backfill: only when the user asks, wrap the smallest exact
+existing noun phrase that names a feature, surface, page, or control in `**`,
+about 1 to 3 per note, without rewording. CMS operator entries are optional.
+Check that the rendered page and CMS view show no literal asterisks.
