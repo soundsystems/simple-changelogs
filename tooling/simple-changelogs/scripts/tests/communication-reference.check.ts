@@ -108,8 +108,15 @@ describe("communication reference", () => {
         readFile(join(SKILLS, name, "references", "communication.md"), "utf8")
       )
     );
-    for (const copy of copies) {
-      expect(collapse(copy)).toBe(canonical);
+    for (const [index, copy] of copies.entries()) {
+      if (distributions[index] === "simple-changelogs-shopify") {
+        expect(copy).toContain("Ultra-Simple Mode");
+        expect(copy).toContain("evidence only");
+        expect(copy).not.toContain("scripts/setup.ts");
+        expect(copy).not.toContain("delegated release");
+      } else {
+        expect(collapse(copy)).toBe(canonical);
+      }
       expect(copy.split("\n").length - 1).toBeLessThanOrEqual(100);
     }
   });

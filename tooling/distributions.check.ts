@@ -262,6 +262,20 @@ for (const {
   // A companion must pass the universal installed-package checks, but must
   // never advertise setup, handoff or root-history ownership.
   if (directoryName === SHOPIFY) {
+    const files = new Set(entries.map((entry) => entry.path));
+    for (const path of files) {
+      if (!path.endsWith(".md")) {
+        continue;
+      }
+      const text = readFileSync(join(directory, path), "utf8");
+      for (const [ref] of text.matchAll(
+        /(?:scripts|references)\/[a-z0-9.-]+\.(?:ts|md)\b/gu
+      )) {
+        if (!files.has(ref)) {
+          failures.push(`${directoryName}/${path} refers to absent ${ref}`);
+        }
+      }
+    }
     const marker = JSON.parse(
       readFileSync(join(directory, PROVIDER_MARKER_FILENAME), "utf8")
     );

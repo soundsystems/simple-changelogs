@@ -406,3 +406,34 @@ test("baseline fails closed on drift during the second read, wrong role, incompl
     establishBaseline({ ...firstPlan, ...plan }, base, good)
   ).toThrow("separately approved");
 });
+
+test("baseline reports only scoped discrepancies and identifies a failed check", () => {
+  expect(() =>
+    establishBaseline(firstPlan, base, (target) => ({
+      ...good(target),
+      files: { [cart]: reviewed[cart] },
+    }))
+  ).toThrow(`drift: ${cart}; missing: ${hero}`);
+  expect(() =>
+    establishBaseline(firstPlan, base, (target) => ({
+      ...good(target),
+      checked: false,
+      files: base,
+    }))
+  ).toThrow("Baseline blocked: Theme Check did not pass");
+});
+
+test("CLI baseline refuses an incomplete pull with its missing path, or a failed Theme Check", () => {
+  for (const [fault, reason] of [
+    ["missing", `missing: ${cart}`],
+    ["checks", "Theme Check did not pass"],
+  ] as const) {
+    expect(() =>
+      establishBaseline(
+        { ...firstPlan, reviewed: plan.reviewed },
+        reviewed,
+        (target, keys) => readTheme(target, keys, fixture(target, fault).cli)
+      )
+    ).toThrow(reason);
+  }
+});

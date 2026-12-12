@@ -306,10 +306,13 @@ export function establishBaseline(
   );
   const observe = (): LiveRead => {
     const observed = match(target, paths, read(target, paths));
-    requireEvidence(
-      observed.checked === true && digest(observed.files) === expected,
-      "Baseline drift or failed Theme Check"
-    );
+    const gaps = compare(paths, git, git, observed.files)
+      .filter(({ state }) => state !== "unchanged")
+      .map(({ path, state }) => `${state}: ${path}`);
+    if (observed.checked !== true) {
+      gaps.push("Theme Check did not pass");
+    }
+    requireEvidence(!gaps.length, `Baseline blocked: ${gaps.join("; ")}`);
     return {
       at: new Date().toISOString(),
       digest: expected,

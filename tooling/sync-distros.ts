@@ -177,11 +177,11 @@ const syncRules = (): SyncRule[] => [
     productVersionDistributions,
     "references/version-decisions.md"
   ),
-  // How every distribution talks to people and other agents, and
-  // Ultra-Simple Mode: one reference, the same in all of them.
+  // The six history owners share setup and handoff guidance. The
+  // evidence-only companion cannot run either command.
   ...copies(
     skillPath(FULL, "references/communication.md"),
-    selectableDistributions,
+    changelogDistributions,
     "references/communication.md"
   ),
   ...copies(

@@ -15,6 +15,7 @@ not a second owner of root history, versions or release tags. A headless
 storefront follows its Web history. Start with `references/onboarding.md`
 and `references/backfill.md`; changes are in `references/guidance-updates.md`.
 
+Use the history owner’s existing inspection if available; this companion has no setup command.
 Talk to people and other agents as `references/communication.md` says. When
 inspection reports `communication.style` as `ultra-simple`, also follow its
 Ultra-Simple Mode section unless asked otherwise now.

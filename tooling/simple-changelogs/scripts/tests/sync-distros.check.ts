@@ -53,7 +53,6 @@ const EXPECTED_TABLE: Record<string, string[]> = {
   ],
   "skills/simple-changelogs/references/communication.md": [
     CMS,
-    "simple-changelogs-shopify",
     MOBILE,
     SKILL_MAINTAINER,
     WEB,
@@ -297,7 +296,7 @@ describe("sync-distros", () => {
     expect(sorted(report.drifted.map(({ target }) => target))).toEqual(
       sorted([MISSING_COPY, PROTOCOL_COPY, SETUP_COPY])
     );
-    expect(report.inSync).toBe(92);
+    expect(report.inSync).toBe(91);
     expect(await read(root, SETUP_COPY)).toBe("// drifted\n");
     await expect(read(root, MISSING_COPY)).rejects.toThrow();
   });
@@ -310,7 +309,7 @@ describe("sync-distros", () => {
     const second = await syncDistributions(root, { write: true });
 
     expect(first.drifted).toHaveLength(3);
-    expect(second).toEqual({ drifted: [], inSync: 95 });
+    expect(second).toEqual({ drifted: [], inSync: 94 });
     expect(await read(root, SETUP_COPY)).toBe(
       await read(REPOSITORY_ROOT, SETUP_COPY)
     );
@@ -329,7 +328,7 @@ describe("sync-distros", () => {
 
     const checked = await syncDistributions(root, { write: false });
     expect(checked.drifted.map(({ target }) => target)).toEqual([checker]);
-    expect(checked.inSync).toBe(94);
+    expect(checked.inSync).toBe(93);
 
     // A restrictive umask must not strip the restored checker's permissions.
     const umask = process.umask(0o077);
@@ -815,7 +814,7 @@ describe("sync-distros", () => {
       `Out of sync: ${SETUP_COPY} (from tooling/simple-changelogs/scripts/setup.ts)`
     );
     expect(checked.stdout).toContain(
-      "92 byte-synced files already matched; 3 drifted."
+      "91 byte-synced files already matched; 3 drifted."
     );
     expect(await read(root, SETUP_COPY)).toBe("// drifted\n");
 
@@ -826,7 +825,7 @@ describe("sync-distros", () => {
     const clean = await runCli(root, "--check");
     expect(clean).toMatchObject({
       exitCode: 0,
-      stdout: "95 byte-synced files already matched; 0 drifted.\n",
+      stdout: "94 byte-synced files already matched; 0 drifted.\n",
     });
 
     const misuse = await runCli(root, "--write");

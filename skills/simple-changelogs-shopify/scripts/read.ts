@@ -84,9 +84,9 @@ const run: Runner = (command, args, cwd) => {
   );
   requireEvidence(
     proc.status === 0,
-    "Read-only Shopify " +
-      command +
-      " failed; check existing access or Theme Check. No receipt."
+    command === "check"
+      ? "Theme Check failed or could not run. No receipt."
+      : `Read-only Shopify ${command} failed; check existing access. No receipt.`
   );
   try {
     return JSON.parse(proc.stdout);
@@ -173,9 +173,10 @@ function exactTree(directory: string, paths: string[]) {
       files[path] = sha256(readFileSync(join(directory, path)));
     }
   }
+  const missing = paths.filter((key) => !Object.hasOwn(files, key));
   requireEvidence(
-    paths.every((key) => Object.hasOwn(files, key)),
-    "Incomplete pull"
+    !missing.length,
+    `Incomplete pull; missing: ${missing.join(", ")}`
   );
   return files;
 }
