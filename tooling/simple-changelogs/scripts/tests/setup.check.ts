@@ -244,16 +244,16 @@ describe("setup inspection", () => {
     expect(inspection.guidanceUpdate).toMatchObject({
       actions: ["walkthrough", "continue", "view-release-notes"],
       backfillRecommendation: "optional",
-      currentVersion: 27,
+      currentVersion: 28,
       headline: "Simple Changelogs has recently been updated.",
       // No authoring sidecar exists yet, so the models question rides along.
       questions: ["release-tags", "emphasize-ui-terms", "authoring-models"],
       recordedVersion: 15,
       releaseNotesPath: "references/guidance-updates.md",
       summaryBullets: [
-        "Each release can now get a Git tag: Simple Changelogs names it in the release receipt, and Simple Changes 0.27.0 or later creates and pushes it. This update asks once how releases should be tagged.",
         "You can now choose which model writes release notes in each coding agent you use; the preference guides delegation, entries are still signed by the model that wrote them, and this update asks once. Agents also read changelogs through query.ts instead of whole files, query.ts gaps lists merges since the last release tag without an entry, and scripts/handoff.ts computes release receipts.",
         "Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only.",
+        "Optional Shopify skill added. No changes here.",
       ],
       userPrompt:
         "Would you like to preview the affected released history and run a backfill, defer it, or skip it?",
@@ -315,7 +315,7 @@ describe("setup inspection", () => {
     expect(recorded.guidanceUpdate).toBeNull();
     expect(policy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 27,
+      version: 28,
     });
     expect(Object.hasOwn(policy, "releaseTags")).toBe(false);
     expect(after.guidanceUpdate).toBeNull();
@@ -1483,15 +1483,15 @@ describe("setup application", () => {
     expect(blocked.errors.join(" ")).toContain("--mobile-placement");
     expect(configured.status).toBe("configured");
     expect(fullPolicy.mobileReleaseNotePlacement).toBe("store-only");
-    expect((fullPolicy.guidance as Record<string, unknown>).version).toBe(27);
+    expect((fullPolicy.guidance as Record<string, unknown>).version).toBe(28);
     expect(fullPolicy.releaseTags).toBe("v{version}");
 
     // Every distribution shares one guidance number.
     const distributionVersions = [
-      ["web", 27],
-      ["mobile", 27],
-      ["web-cms", 27],
-      ["skill-repository", 27],
+      ["web", 28],
+      ["mobile", 28],
+      ["web-cms", 28],
+      ["skill-repository", 28],
     ] as const;
     const versions = await Promise.all(
       distributionVersions.map(async ([distribution]) => {
@@ -2132,7 +2132,7 @@ describe("distribution and CMS boundaries", () => {
     const policy = await readJson(join(repo, ".simple-changelogs-cms.json"));
 
     expect(inspection.guidanceUpdate).toMatchObject({
-      currentVersion: 27,
+      currentVersion: 28,
       recordedVersion: 1,
     });
     // CMS history has no release, so the notice never asks about tags; it
@@ -2141,7 +2141,7 @@ describe("distribution and CMS boundaries", () => {
     expect(recorded.status).toBe("configured");
     expect(policy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 27,
+      version: 28,
     });
     expect(Object.hasOwn(policy, "releaseTags")).toBe(false);
   });
@@ -2540,7 +2540,7 @@ describe("post-onboarding update paths", () => {
     const { config, repo } = await fixture();
     await writeWebCmsFixture(
       repo,
-      { backfillStatus: "completed", version: 27 },
+      { backfillStatus: "completed", version: 28 },
       { backfillStatus: "completed", version: 1 }
     );
 
@@ -2588,7 +2588,7 @@ describe("post-onboarding update paths", () => {
     const cmsPolicy = await readJson(join(repo, ".simple-changelogs-cms.json"));
     expect(repoPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 27,
+      version: 28,
     });
     expect(cmsPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
@@ -2608,7 +2608,7 @@ describe("post-onboarding update paths", () => {
     const { config, repo } = await fixture();
     await writeWebCmsFixture(
       repo,
-      { backfillStatus: "completed", version: 27 },
+      { backfillStatus: "completed", version: 28 },
       { backfillStatus: "completed", version: 2 }
     );
 

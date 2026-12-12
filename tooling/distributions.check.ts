@@ -7,10 +7,12 @@ import { YAML } from "bun";
 import { evaluateContracts } from "./simple-changelogs/scripts/lib/contracts.ts";
 import {
   changelogDistributions,
+  selectableDistributions as expectedSkills,
   holdsBytes,
   portableContractDistributions,
   productVersionDistributions,
   releaseHandoffDistributions,
+  shopifyCompanion as SHOPIFY,
   syncedFiles,
 } from "./sync-distros.ts";
 
@@ -57,7 +59,6 @@ const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u;
 const LOCAL_ROUTE_PATTERN =
   /(?:`|\]\()((?:references|scripts|schemas)\/[^`\s)#]+)(?:`|\))/gu;
 
-const expectedSkills = new Set(changelogDistributions);
 const forbiddenNames = new Set(["EVAL.md"]);
 // Agent Skills frontmatter: every package states its license and runtime
 // requirements, a distribution that ships the POSIX fork checker says so, and
@@ -132,7 +133,7 @@ const walk = async (root: string, directory = root): Promise<WalkedEntry[]> => {
   const nested = await Promise.all(
     children.map(async (child): Promise<WalkedEntry[]> => {
       const fullPath = join(directory, child.name);
-      const localPath = relative(root, fullPath);
+      const localPath = relative(root, fullPath).replaceAll("\\", "/");
       const metadata = await lstat(fullPath);
       if (metadata.isSymbolicLink()) {
         return [{ bytes: metadata.size, path: localPath, symlink: true }];
@@ -258,6 +259,40 @@ for (const {
     );
   }
 
+  // A companion must pass the universal installed-package checks, but must
+  // never advertise setup, handoff or root-history ownership.
+  if (directoryName === SHOPIFY) {
+    const marker = JSON.parse(
+      readFileSync(join(directory, PROVIDER_MARKER_FILENAME), "utf8")
+    );
+    const guidance = Number(
+      /Current guidance version: (\d+)/u.exec(source)?.[1]
+    );
+    discoveredGuidanceVersions.set(directoryName, guidance);
+    markerGuidanceVersions.set(directoryName, marker.guidanceVersion);
+    const notice = readFileSync(
+      join(directory, "references/guidance-updates.md"),
+      "utf8"
+    );
+    if (
+      marker.provider !== "simple-changelogs" ||
+      marker.schemaVersion !== 1 ||
+      marker.distribution !== "shopify-theme" ||
+      ![marker.requestVersions, marker.receiptVersions, marker.features].every(
+        (v) => Array.isArray(v) && v.length === 0
+      ) ||
+      !notice.includes(
+        `simple-changelogs-guidance-update version="${guidance}"`
+      ) ||
+      entries.some((e) =>
+        ["scripts/setup.ts", "scripts/handoff.ts"].includes(e.path)
+      )
+    ) {
+      failures.push(
+        "Shopify must be discovery-only with current guidance and no root setup or handoff."
+      );
+    }
+  }
   const frontmatter = FRONTMATTER_PATTERN.exec(source)?.[1];
   if (!frontmatter) {
     failures.push(`skills/${directoryName}/SKILL.md has no closed frontmatter`);
@@ -555,7 +590,7 @@ for (const entry of distributionManifest.distributions ?? []) {
   }
   manifestGuidanceVersions.set(entry.name, entry.guidanceVersion);
 }
-for (const distributionName of changelogDistributions) {
+for (const distributionName of expectedSkills) {
   const declared = manifestGuidanceVersions.get(distributionName);
   const discovered = discoveredGuidanceVersions.get(distributionName);
   if (declared !== discovered) {
@@ -565,7 +600,7 @@ for (const distributionName of changelogDistributions) {
   }
 }
 for (const distributionName of manifestGuidanceVersions.keys()) {
-  if (!changelogDistributions.has(distributionName)) {
+  if (!expectedSkills.has(distributionName)) {
     failures.push(
       `distribution-manifest.json lists unknown distribution: ${distributionName}`
     );

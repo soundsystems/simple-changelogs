@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.28.0 - 2026-12-11
+
+- Add the Shopify theme companion alongside the six existing release
+  providers. Discovery only: it does not own versioning or handoff.
+- Bind a reviewed plan to the store, theme, role, Git revision and exact
+  paths. Require matching scoped reads twice for an observed baseline or
+  a verified change. Reject missing files, mismatched targets and drift.
+- Update registration and guidance to 28. Cover first observations, prior
+  receipt validation, preview isolation and read-only CLI behavior with
+  credential-free tests.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-11T22:03:00-06:00" -->
+
 ## 0.27.0 - 2026-12-11
 
 - Guidance 27 across six distributions:

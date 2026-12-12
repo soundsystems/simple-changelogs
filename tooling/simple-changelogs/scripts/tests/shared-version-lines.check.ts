@@ -427,7 +427,7 @@ describe("guidance 22 version-line notice", () => {
 
     expect(inspection.status).toBe("already-configured");
     expect(inspection.guidanceUpdate).toMatchObject({
-      currentVersion: 27,
+      currentVersion: 28,
       questions: [
         "shared-version-lines",
         "release-tags",
@@ -465,7 +465,7 @@ describe("guidance 22 version-line notice", () => {
     );
 
     for (const inspection of inspections) {
-      expect(inspection.guidanceUpdate?.currentVersion).toBe(27);
+      expect(inspection.guidanceUpdate?.currentVersion).toBe(28);
       expect(inspection.guidanceUpdate?.questions).toEqual([
         "release-tags",
         "emphasize-ui-terms",
@@ -490,7 +490,7 @@ describe("guidance 22 version-line notice", () => {
       repo,
     });
 
-    expect(inspection.guidanceUpdate?.currentVersion).toBe(27);
+    expect(inspection.guidanceUpdate?.currentVersion).toBe(28);
     expect(inspection.guidanceUpdate?.questions).toEqual([
       "release-tags",
       "emphasize-ui-terms",
@@ -529,7 +529,7 @@ describe("guidance 22 version-line notice", () => {
     expect(policy.sharedVersionLines).toEqual(catchUpLine());
     expect(policy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 27,
+      version: 28,
     });
     expect(after.guidanceUpdate).toBeNull();
   });

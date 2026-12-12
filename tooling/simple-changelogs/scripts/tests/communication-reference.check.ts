@@ -21,7 +21,7 @@ const canonical = collapse(
 
 describe("communication reference", () => {
   test("every distribution routes the reference and names the mode's trigger", async () => {
-    expect(distributions).toHaveLength(6);
+    expect(distributions).toHaveLength(7);
     const skills = await Promise.all(
       distributions.map(async (name) =>
         collapse(await readFile(join(SKILLS, name, "SKILL.md"), "utf8"))

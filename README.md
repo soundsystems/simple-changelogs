@@ -8,7 +8,7 @@ audiences and release surfaces that exist there.
 
 ## What it writes
 
-With default settings, every distribution except CMS-only keeps two Markdown
+With default settings, each history owner except CMS-only keeps two Markdown
 histories, and one change can appear in both at different depths. In this
 invented release, the customer entry uses the default product-area grouping,
 and each block ends with a comment naming the agent that wrote it and when.
@@ -55,6 +55,7 @@ lists choices. The table below provides the same selection guide.
 | `simple-changelogs-web` | Customer and optional developer histories plus established public web release-note destinations | Mobile/store and CMS operator history |
 | `simple-changelogs-mobile` | Customer and optional developer histories plus mobile in-app and existing store-note metadata | Web and CMS operator destinations |
 | `simple-changelogs-web-cms` | Public web history and a separate authenticated CMS operator history in one repository | Mobile/store destinations |
+| `simple-changelogs-shopify` | Read-only Liquid theme evidence and private merchant and maintainer notes | Root history, headless Web, publishing, store operations and release handoff |
 | `simple-changelogs-skill-maintainer` | Skill-development repositories: changelogs, packaged notes, guidance versions, fork provenance, and installable package boundaries | Product-app, CMS, mobile, and store workflows |
 
 `publish-skill`, the maintainer workflow that carries a canonical skill
@@ -70,7 +71,7 @@ cadence.
 ### Guidance versions and releases
 
 The integer in each distribution's `SKILL.md` is a behavior checkpoint. From
-guidance 25, all six distributions share one guidance number, so a checkpoint
+guidance 25, all seven distributions share one guidance number, so a checkpoint
 can leave a distribution's behavior unchanged; its guidance-update notice then
 says so. [`distribution-manifest.json`](distribution-manifest.json) lists the
 current checkpoint for every distribution and is verified against the
@@ -459,6 +460,23 @@ curated repositories, `entries --ids` prints the entry identities that
 curation provenance comments reference, and `check` also verifies curation
 coverage whenever `RELEASE_NOTES.md` exists. Each distribution's
 `references/querying.md` documents the subcommands and filters.
+
+## Shopify theme companion
+
+For a Liquid theme, install the scoped companion **without** changing the
+root changelog distribution. It can coexist with the skill-maintainer
+distribution in a mixed repository. A headless site keeps its Web owner.
+The companion does not delegate or accept a Simple Changes release handoff.
+
+```sh
+bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.28.0 --skill simple-changelogs-shopify
+```
+
+See [first use](skills/simple-changelogs-shopify/references/onboarding.md)
+for the role and digest pins. Pilot with an explicitly authorized unpublished
+theme. For the first baseline, two separately authorized reads establish
+a point-in-time observation only. A trusted baseline and two new live reads are necessary
+for a new scoped live receipt; no input grants store-write permission.
 
 ## Manual install
 

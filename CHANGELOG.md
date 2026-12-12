@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.28.0 - 2026-12-11
+
+- **Shopify themes**:
+  - Check which theme files match a reviewed commit. A Git merge or an
+    unpublished preview no longer has to stand in for proof of what’s live.
+  - Record the first live comparison as a starting point, not a release.
+    On later checks, separate confirmed changes for the merchant from
+    technical details for the team. The check never publishes a theme.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-11T22:03:00-06:00" -->
+
 ## 0.27.0 - 2026-12-11
 
 - **Mobile releases**:

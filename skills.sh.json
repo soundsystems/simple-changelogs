@@ -18,6 +18,11 @@
       "skills": ["simple-changelogs-cms", "simple-changelogs-web-cms"]
     },
     {
+      "title": "Shopify Liquid themes",
+      "description": "Read-only scoped theme evidence and private merchant notes alongside the existing history owner.",
+      "skills": ["simple-changelogs-shopify"]
+    },
+    {
       "title": "Skill repositories",
       "description": "Changelogs, packaged notes and guidance versions for repositories that publish agent skills.",
       "skills": ["simple-changelogs-skill-maintainer"]

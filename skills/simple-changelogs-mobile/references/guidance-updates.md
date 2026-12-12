@@ -30,6 +30,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 25
 - Guidance 26
 - Guidance 27
+- Guidance 28
 
 ## Guidance 1
 
@@ -415,3 +416,8 @@ Policy files are unchanged and no backfill is needed.
 ## Guidance 27
 
 Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. Review mobile feed gaps by audience and optionally pair iOS and Android versions. Existing settings and published history stay unchanged unless approved.
+
+<!-- simple-changelogs-guidance-update version="28" kinds="maintenance" backfill="not-needed" summary="Optional Shopify skill added. No changes here." -->
+## Guidance 28
+
+No workflow changes.
