@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.27.0 - 2026-12-11
+
+- Guidance 27 across six distributions:
+  - Prefer current wording instructions. Specify protected Preview Home,
+    visit-scoped dismissal and archive defaults for authorized websites.
+  - Add optional `emphasizeUiTerms`, pending-note grouping checks, and
+    single-platform screen guidance. Keep released history untouched.
+- Mobile and full distributions:
+  - Detect both native targets in one app before offering `pairedMobile`.
+    Emit an opt-in, commit-bound `paired-mobile-v1` sidecar without changing
+    the negotiated handoff schemas. Simple Changes owns rollout evidence.
+  - Add `mobile-check`, prepare/verify gates and `query.ts gaps` reporting
+    over chronological per-audience histories. Require internal reasons,
+    warn on empty updates and block at configurable delivery or age limits.
+- Release handoff:
+  - Keep the approved classify digest when a pending choice is filled,
+    bound to the prior receipt, transaction, policy and exact version.
+  - Inspect clone-local Full Self-Drive settings without granting authority
+    or replacing explicit public-version choices.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-11T18:21:58-06:00" -->
+
 ## 0.26.2 - 2026-11-18
 
 - Communication reference (`references/communication.md`,

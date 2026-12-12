@@ -42,7 +42,7 @@ delegated release, the request and receipt files are the message.
 ## Ultra-Simple Mode
 
 For anyone who wants the result and not the tooling. Apply it when `inspect`
-reports `communication.style` as `ultra-simple`, or the person asks for it.
+reports `communication.style` as `ultra-simple`, or the person asks for it. A current style request overrides saved brevity for this task; never change preferences without consent.
 It changes the words used with the person and how often the skill asks. It
 is a display preference, never a permission: what is written, who decides
 versions, what may be published, and the records kept stay the same.

@@ -11,38 +11,12 @@ an unanswered prompt records nothing and may be asked again later.
 - Guidance 1 to 24
 - Guidance 25
 - Guidance 26
+- Guidance 27
 
 ## Guidance 1 to 24
 
 Earlier checkpoints in brief; the Simple Changelogs `CHANGELOG.md` keeps their
 full history.
-
-| Guidance | What changed |
-| --- | --- |
-| 1 | Customer and developer changelogs, outcome-focused wording, `Unreleased` handling, and raw-Markdown attribution |
-| 2 | Repository-local `.simple-changelogs.json` policy, one recorded audit disposition per guidance version, stored surface authorization, and portable signature comments |
-| 3 | Stable-major release synthesis, separate from next-major prereleases |
-| 4 | Durable UI polish may stay in `CHANGELOG.md` without reaching compact announcements |
-| 5 | Expert public archives and per-destination scope maps |
-| 6 | The mobile release-note placement choice for Web and Mobile products |
-| 7 | Evidence-based component selection for authorized release-note surfaces |
-| 8 | An optional changelog pointer in agent-instruction files |
-| 9 | A production Web deployment is always a product release |
-| 10 | Canonical history and selected product UI are separate editorial layers |
-| 11 | Sparse strong emphasis for named product terms |
-| 12 | Plain-language setup choices and `releaseNoteEnvironmentScope` |
-| 13 | Version identifiers by role, and `crossSurfaceVersioning` |
-| 14 | `releaseNoteLinks` for contextual actions |
-| 15 | `publicVersioning` and digest-bound release receipts for Simple Changes |
-| 16 | Structured update notices and recorded backfill dispositions |
-| 17 | Product surfaces verified before destinations are saved; `store-only` mobile placement |
-| 18 | One plain-language setup receipt and per-surface applicability |
-| 19 | Product-area grouping, named stable majors, and flat patch notes |
-| 20 | The read-only `scripts/query.ts` and optional curated `RELEASE_NOTES.md` |
-| 21 | One empty `## Unreleased` heading after reconciliation |
-| 22 | `sharedVersionLines` for apps that share a version number |
-| 23 | No em dashes in new release copy; choices read as `**Choice (Recommended)**: consequence` |
-| 24 | Tester instructions saved with each mobile test build |
 
 <!-- simple-changelogs-guidance-update version="16" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Update checks now explain new capabilities, assess backfill relevance, and offer detailed skill release notes." -->
 <!-- simple-changelogs-guidance-update version="17" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Setup now inventories and verifies real product surfaces before saving destination choices, and full repositories can keep mobile history in app stores only." -->
@@ -57,44 +31,20 @@ full history.
 <!-- simple-changelogs-guidance-update version="25" kinds="capability,onboarding" backfill="not-needed" summary="Each release can now get a Git tag: Simple Changelogs names it in the release receipt, and Simple Changes 0.27.0 or later creates and pushes it. This update asks once how releases should be tagged." -->
 ## Guidance 25
 
-Each public release can now get a Git tag on its exact released commit. The
-optional `releaseTags` setting picks the style: `"v{version}"`, another
-`<prefix>{version}` template, one template per release train such as
-`{"web": "web@{version}"}`, or `"none"`. Simple Changelogs names the tag in
-receipt v4; Simple Changes 0.27.0 or later creates and pushes it when the
-release goes out, under the approval that release already needs. Simple
-Changelogs never creates or pushes tags, and earlier releases are never tagged.
-
-This update asks **Should each release get a Git tag?** once, recommending the
-repository's existing tag style when local tags show one, and no tags when
-release tooling already creates them. No answer records nothing and leaves
-releases untagged. Every Simple Changelogs distribution now shares this
-guidance number. No backfill is needed.
+Ask **Should each release get a Git tag?** once. Mirror local tags or
+recommend none when release tooling owns them. Simple Changelogs names a tag
+in receipt v4; Simple Changes 0.27.0+ pushes it for approved releases only.
+No answer records nothing. No historical tags or backfill.
 
 <!-- simple-changelogs-guidance-update version="26" kinds="capability,behavior,onboarding" backfill="not-needed" summary="You can now choose which model writes release notes in each coding agent you use; the preference guides delegation, entries are still signed by the model that wrote them, and this update asks once. Agents also read changelogs through query.ts instead of whole files, query.ts gaps lists merges since the last release tag without an entry, query.ts check enforces App Store and Google Play note limits, and scripts/handoff.ts computes release receipts." -->
 ## Guidance 26
 
-An optional authoring sidecar, `.simple-changelogs-authoring.json` or a
-personal `authoring.json`, records which model and effort should write release
-notes in each coding agent the owner uses, defaulting to the most capable model
-at `xhigh`. Agents match, delegate, or write with the running model and say
-why; signatures always name the actual writer, and the preference grants no
-authority. Until a valid sidecar exists, inspection asks **Which coding agents
-do you use?** and then which model should write in each.
+Ask **Which coding agents do you use?** until a valid authoring sidecar
+exists. Preferences never authorize actions; sign as the actual writer.
+Use `query.ts` for targeted reads, gaps and store length checks, and
+`handoff.ts` to assemble receipts. No backfill.
 
-Agents now read changelogs through `scripts/query.ts` instead of opening
-whole files: `releases` for the outline and `show unreleased` for pending
-work. A whole-file read is kept for a backfill or an approved audit. The new
-`query.ts gaps` lists the merges since the last release tag, the newest one
-your `releaseTags` style names, that added no changelog entry.
+<!-- simple-changelogs-guidance-update version="27" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only. Review mobile feed gaps by audience and optionally pair iOS and Android versions." -->
+## Guidance 27
 
-`query.ts check` now holds App Store notes to 4,000 and Google Play notes to
-500 characters per locale, counted in Unicode code points, for Fastlane and
-Gradle Play Publisher note files.
-
-Delegated release receipts are no longer built by hand: the bundled
-`scripts/handoff.ts` computes the policy, decision, changed-path, and
-prior-receipt digests and assembles the receipt at the negotiated version.
-Simple Changes still validates it.
-
-Policy files are unchanged and no backfill is needed.
+Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only. Review mobile feed gaps by audience and optionally pair iOS and Android versions. Existing settings and published history stay unchanged unless approved.

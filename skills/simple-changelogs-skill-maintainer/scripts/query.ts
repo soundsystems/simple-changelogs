@@ -19,6 +19,8 @@ import {
   signatureDate,
 } from "./lib/changelog-parse.ts";
 
+import { MobileError, mobileNotes } from "./lib/mobile.ts";
+
 const USAGE = `Usage: query.ts <command> [options]
 
 Commands:
@@ -271,7 +273,17 @@ const loadLogs = async (options: CliOptions): Promise<LoadedLog[]> => {
       }
       return {
         log,
-        parsed: parseChangelog(await readFile(path, "utf8"), LOG_FILES[log]),
+        parsed: parseChangelog(
+          await readFile(path, "utf8"),
+          LOG_FILES[log],
+          options.command === "check" && log === "customer"
+            ? {
+                productAreas:
+                  typeof policy === "object" &&
+                  policy?.releaseNoteGrouping === "product-areas",
+              }
+            : undefined
+        ),
         path,
       };
     })
@@ -1139,6 +1151,7 @@ const gapsReport = async (options: CliOptions): Promise<GapsReport> => {
   const commits = firstParentCommits(repo, `${base}..${head}`, files);
   const merges = commits.filter((commit) => commit.parents.length > 1);
   const notes: string[] = [];
+  notes.push(...(await mobileNotes(repo, head)));
   const ancestor = spawnSync({
     cmd: ["git", "-C", repo, "merge-base", "--is-ancestor", base, head],
   });
@@ -1342,7 +1355,7 @@ if (import.meta.main) {
   try {
     process.exitCode = await run(process.argv.slice(2));
   } catch (error) {
-    if (error instanceof CliError) {
+    if (error instanceof CliError || error instanceof MobileError) {
       process.stderr.write(`${error.message}\n`);
       process.exitCode = 1;
     } else {

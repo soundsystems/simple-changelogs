@@ -42,9 +42,18 @@ than copying the same bullet.
 
 ## Grouping and wording
 
+With `emphasizeUiTerms: true`, bold each exact UI label or product area
+once per bullet at first mention, following the glossary: Open **Settings**.
+Never bold sentences, benefits, messages, people, companies or generic words.
+Render strong text on every synced UI; count visible text, not markers.
+Strip markup before measuring plain-text store copy.
+
 Group related files and commits into one outcome. Name the skill concept users
 recognize and say what they can now do. Reserve “improved” for an existing
 workflow; introduce new capabilities directly.
+
+File each addition into a matching or new area. Merge and reorder touched
+groups without rewriting bullets; never group by the package name.
 
 When `releaseNoteGrouping` is `product-areas`, collect related bullets under
 short skill areas that adopters recognize, such as **Onboarding**, **Release

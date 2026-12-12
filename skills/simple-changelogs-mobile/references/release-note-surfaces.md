@@ -97,31 +97,23 @@ omit the item from the narrow mobile destination, and report the mapping.
 
 ## Product UI editorial selection
 
-Treat canonical customer history and selected product UI as separate editorial
-layers. Keep every qualifying durable outcome in `CHANGELOG.md`, but require
-each item to earn inclusion independently in every compact or in-product
-destination. When structured release data supports it, preserve canonical text
-and store explicit destination eligibility plus surface-scoped copy; do not
-delete history merely to quiet a product surface.
+Keep qualifying outcomes in `CHANGELOG.md`, but require each item to earn
+inclusion per destination. Preserve canonical text; store surface eligibility
+and copy separately. In single-platform, tabbed and in-app feeds, group
+multi-area changes by screen or product area, never app or platform.
 
-Default product UI to material, useful changes that help a returning user
-discover or use a capability, understand a changed workflow, complete
-onboarding, or respond to an important access, payment, privacy, safety, or
-trust outcome. Omit routine fixes, generic performance work, internal or
-administrative changes, release plumbing, minor polish, copy churn, and
-self-explanatory background mechanics.
+Show capabilities, changed workflows, onboarding and material access, payment,
+privacy, safety or trust outcomes. Skip routine fixes, generic performance,
+internals, admin work, minor polish and copy churn.
 
-Keep intentionally quiet or discoverable features out of release-note UI unless
-the current product strategy explicitly calls for an announcement. Examples
-include badges, achievements, rewards, easter eggs, experiments, and softly
-launched capabilities. For an initial-development product, apply an especially
-high bar to baseline repairs and performance claims; canonical history may
-remain broader without turning those items into product news.
+Keep badges, achievements, rewards, easter eggs, experiments and quiet launches
+out unless explicitly announced. Set a high bar for early repairs and speed
+claims. If public disclosure would spoil a discovery or experiment, record it in
+developer history and defer the customer entry until disclosure no longer defeats
+product intent.
 
-When public canonical history would itself spoil an intentionally discoverable
-feature or disclose an experiment too early, preserve the change in developer
-history and defer the customer entry until disclosure no longer defeats the
-product intent. Record that disposition; do not silently lose the history.
+Unwrap shared Markdown train headings: map each screen or product area to
+its own structured item with title, bullets and surface, not one app umbrella.
 
 An in-app or store destination must contain only copy selected for that app and
 release train. A separate surface is an audience boundary, not permission to
@@ -241,3 +233,5 @@ CMS-only, unrelated-store, and internal entries remain absent.
 
 This distribution does not own web release-note pages or authenticated CMS
 operator history.
+
+For each mobile delivery apply the audience and gap gate in testing-notes.md.

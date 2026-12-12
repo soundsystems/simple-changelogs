@@ -29,6 +29,10 @@ import {
 } from "node:path";
 import { promisify } from "node:util";
 import { YAML } from "bun";
+import {
+  findSimpleChanges,
+  inspectFullSelfDrive,
+} from "./lib/full-self-drive.ts";
 
 const BACKFILL_STATUSES = [
   "not-applicable",
@@ -339,7 +343,7 @@ type SetupStatus =
 
 // Every distribution shares one guidance number, and each family release is
 // numbered 0.<guidance>.<patch>, so a distribution may jump straight to it.
-const GUIDANCE_VERSION = 26;
+const GUIDANCE_VERSION = 27;
 // The web-cms distribution records the CMS side of its policy on a separate
 // guidance track from the standalone CMS distribution.
 const WEB_CMS_CMS_GUIDANCE_VERSION = 2;
@@ -375,6 +379,7 @@ interface RepoPolicy {
   curationBudget?: CurationBudget;
   developerChangelog: DeveloperChangelogPolicy;
   distribution?: Distribution;
+  emphasizeUiTerms?: boolean;
   guidance: {
     backfillStatus: BackfillStatus;
     version: number;
@@ -383,6 +388,7 @@ interface RepoPolicy {
   mobileReleaseNotePlacement?: MobileReleaseNotePlacement;
   newReleaseNoteSurfaceComponents?: SurfaceComponentSource;
   newReleaseNoteSurfaces: SurfacePolicy;
+  pairedMobile?: boolean;
   publicReleaseNotes?: PublicReleaseNotePolicy;
   publicVersioning?: PublicVersioningPolicy;
   releaseNoteEnvironmentScope?: ReleaseNoteEnvironmentScope;
@@ -411,6 +417,7 @@ interface CmsPolicy {
 
 export interface GlobalPreferences {
   developerChangelog: DeveloperChangelogPolicy;
+  emphasizeUiTerms?: boolean;
   majorReleaseNaming?: MajorReleaseNamingPolicy;
   newReleaseNoteSurfaces: SurfacePolicy;
   profile: "solo-developer";
@@ -445,6 +452,7 @@ interface Inventory {
   designSystemEvidence: string[];
   destinations: string[];
   developerHistoryEvidence: string[];
+  pairedMobileEligible?: true;
   releasedHistoryCount: number;
   scan: {
     filesInspected: number;
@@ -480,10 +488,12 @@ interface Selection {
   crossSurfaceVersioning?: CrossSurfaceVersioning;
   curationBudget?: CurationBudget;
   developerChangelog?: DeveloperChangelogPolicy;
+  emphasizeUiTerms?: boolean;
   majorReleaseNaming?: MajorReleaseNamingPolicy;
   mobileReleaseNotePlacement?: MobileReleaseNotePlacement;
   newReleaseNoteSurfaceComponents?: SurfaceComponentSource;
   newReleaseNoteSurfaces?: SurfacePolicy;
+  pairedMobile?: boolean;
   publicReleaseNotes?: PublicReleaseNotePolicy;
   publicVersioning?: PublicVersioningPolicy;
   releaseNoteEnvironmentScope?: ReleaseNoteEnvironmentScope;
@@ -500,11 +510,13 @@ type OptionalSelectionKeys =
   | "crossSurfaceVersioning"
   | "curationBudget"
   | "majorReleaseNaming"
+  | "pairedMobile"
   | "mobileReleaseNotePlacement"
   | "newReleaseNoteSurfaceComponents"
   | "publicReleaseNotes"
   | "publicVersioning"
   | "releaseNoteEnvironmentScope"
+  | "emphasizeUiTerms"
   | "releaseNoteGrouping"
   | "releaseNoteLinks"
   | "releaseTags"
@@ -576,6 +588,9 @@ export interface ReleaseTagsInspection {
 }
 
 type GuidanceQuestion =
+  | "paired-mobile"
+  | "mobile-destination-audit"
+  | "emphasize-ui-terms"
   | "authoring-models"
   | "release-tags"
   | "shared-version-lines";
@@ -745,11 +760,13 @@ export interface ApplyOptions extends InspectOptions {
   curationMax?: number;
   curationMin?: number;
   developerChangelog?: DeveloperChangelogPolicy;
+  emphasizeUiTerms?: boolean;
   guidanceBackfill?: BackfillStatus;
   majorReleaseNaming?: MajorReleaseNamingPolicy;
   mobileReleaseNotePlacement?: MobileReleaseNotePlacement;
   newReleaseNoteSurfaceComponents?: SurfaceComponentSource;
   newReleaseNoteSurfaces?: SurfacePolicy;
+  pairedMobile?: boolean;
   publicReleaseNotes?: PublicReleaseNotePolicy;
   publicVersionMajor?: PublicVersionAction;
   publicVersionMinor?: PublicVersionAction;
@@ -1312,7 +1329,44 @@ export const releaseTagsErrors = (
   return errors;
 };
 
-const validateRepoPolicy = (
+const validateUiTerms = (value: unknown, errors: string[]): void => {
+  if (value !== undefined && typeof value !== "boolean") {
+    errors.push("emphasizeUiTerms must be a boolean.");
+  }
+};
+
+const mixedMobileLine = (lines: unknown) =>
+  Array.isArray(lines) &&
+  lines.some(
+    (line) =>
+      isRecord(line) &&
+      Array.isArray(line.trains) &&
+      line.trains.some((train) =>
+        ["ios", "android", "mobile"].includes(train)
+      ) &&
+      line.trains.some((train) => !["ios", "android", "mobile"].includes(train))
+  );
+
+export const checkPairedPolicy = (
+  value: Record<string, unknown>,
+  errors: string[]
+) => {
+  if (
+    value.pairedMobile !== undefined &&
+    (typeof value.pairedMobile !== "boolean" ||
+      (value.distribution !== undefined &&
+        value.distribution !== "mobile" &&
+        value.distribution !== "full") ||
+      (value.pairedMobile &&
+        (value.crossSurfaceVersioning === "shared" ||
+          mixedMobileLine(value.sharedVersionLines))))
+  ) {
+    errors.push(
+      "pairedMobile requires a boolean, full or mobile distribution, and independent Web cadence"
+    );
+  }
+};
+export const validateRepoPolicy = (
   value: unknown
 ): { errors: string[]; value?: RepoPolicy } => {
   if (
@@ -1332,11 +1386,13 @@ const validateRepoPolicy = (
           "curationBudget",
           "distribution",
           "majorReleaseNaming",
+          "pairedMobile",
           "mobileReleaseNotePlacement",
           "newReleaseNoteSurfaceComponents",
           "publicReleaseNotes",
           "publicVersioning",
           "releaseNoteEnvironmentScope",
+          "emphasizeUiTerms",
           "releaseNoteGrouping",
           "releaseNoteLinks",
           "releaseTags",
@@ -1357,6 +1413,7 @@ const validateRepoPolicy = (
   ) {
     errors.push("distribution is unsupported");
   }
+  checkPairedPolicy(value, errors);
   if (!oneOf(value.developerChangelog, DEVELOPER_CHANGELOG_POLICIES)) {
     errors.push("developerChangelog is unsupported");
   }
@@ -1403,6 +1460,7 @@ const validateRepoPolicy = (
     value.releaseNoteEnvironmentScope,
     RELEASE_NOTE_ENVIRONMENT_SCOPES
   );
+  validateUiTerms(value.emphasizeUiTerms, errors);
   reportUnsupportedOptionalEnum(
     errors,
     "releaseNoteGrouping",
@@ -1544,7 +1602,12 @@ export const validateGlobalPreferences = (
           "newReleaseNoteSurfaces",
           "setupStyle",
         ],
-        ["majorReleaseNaming", "publicVersioning", "releaseNoteGrouping"]
+        [
+          "emphasizeUiTerms",
+          "majorReleaseNaming",
+          "publicVersioning",
+          "releaseNoteGrouping",
+        ]
       )
     )
   ) {
@@ -1585,6 +1648,7 @@ export const validateGlobalPreferences = (
     value.majorReleaseNaming,
     MAJOR_RELEASE_NAMING_POLICIES
   );
+  validateUiTerms(value.emphasizeUiTerms, errors);
   reportUnsupportedOptionalEnum(
     errors,
     "global releaseNoteGrouping",
@@ -2880,6 +2944,43 @@ const walkOrder = (left: string, right: string): number => {
 // what shared version lines relate; release trains add a root product that is
 // not a workspace root and each published packages/* package, and are what
 // release tags name, at setup and at classify.
+// Require both native targets in the same product. A dependency alone is not evidence.
+const dualTargets = async (root: string, base: string) => {
+  const settings = await readJsonRecord(join(root, base, "app.json"));
+  const app = settings?.expo;
+  if (isRecord(app)) {
+    if (Array.isArray(app.platforms)) {
+      return app.platforms.includes("ios") && app.platforms.includes("android");
+    }
+    if (isRecord(app.ios) && isRecord(app.android)) {
+      return true;
+    }
+  }
+  const android = await probeEntries(root, `${base}android/app`);
+  return (
+    android.some(
+      (item) =>
+        item.isFile() &&
+        ["build.gradle", "build.gradle.kts"].includes(item.name)
+    ) && (await infoPlists(root, `${base}ios`)).length > 0
+  );
+};
+const pairedEligible = async (root: string) => {
+  const members = (
+    await Promise.all(
+      WORKSPACE_PARENTS.map(async (parent) =>
+        (
+          await probeEntries(root, parent)
+        )
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => `${parent}/${entry.name}/`)
+      )
+    )
+  ).flat();
+  return (
+    await Promise.all(["", ...members].map((base) => dualTargets(root, base)))
+  ).some(Boolean);
+};
 const versionOwnersIn = async (
   root: string
 ): Promise<{ apps: VersionTrain[]; releases: VersionTrain[] }> => {
@@ -3843,6 +3944,7 @@ const recommendationFor = (
       : (policy.value ?? {
           developerChangelog: reusableDefaults.developerChangelog,
           distribution: installed,
+          ...uiTermPreference(reusableDefaults.emphasizeUiTerms),
           guidance: {
             backfillStatus: backfillStatus ?? ("partial" as const),
             version: GUIDANCE_VERSION,
@@ -4009,6 +4111,9 @@ const fullTopologyQuestionsFor = (
   ) {
     questions.push(mobileQuestion);
   }
+  if (policy.state === "absent" && inventory.pairedMobileEligible) {
+    questions.push("paired-mobile");
+  }
   if (policy.state === "absent" && asksVersionLines(inventory)) {
     questions.push("shared-version-lines");
   }
@@ -4147,6 +4252,25 @@ const guidanceQuestionsFor = (
   ) {
     questions.push("release-tags");
   }
+  if (policy && policy.guidance.version < 27) {
+    if (
+      policy.distribution !== "skill-repository" &&
+      !("emphasizeUiTerms" in policy)
+    ) {
+      questions.push("emphasize-ui-terms");
+    }
+    if (inventory.pairedMobileEligible && policy.pairedMobile === undefined) {
+      questions.push("paired-mobile");
+    }
+    if (
+      policy.distribution === "mobile" ||
+      ((policy.distribution ?? "full") === "full" &&
+        (inventory.pairedMobileEligible ||
+          inventory.surfaceApplicability.mobile === "detected"))
+    ) {
+      questions.push("mobile-destination-audit");
+    }
+  }
   // Asked while no valid sidecar exists, never retired by acknowledgement.
   if (authoringPending) {
     questions.push("authoring-models");
@@ -4174,6 +4298,18 @@ const withAuthoringQuestion = (
   ];
 };
 
+const detectPair = async (
+  root: string,
+  installed: string,
+  inventory: Inventory
+) => {
+  if (
+    (installed === "full" || installed === "mobile") &&
+    (await pairedEligible(root))
+  ) {
+    inventory.pairedMobileEligible = true;
+  }
+};
 export const inspectRepository = async (
   options: InspectOptions
 ): Promise<SetupResult> => {
@@ -4214,6 +4350,7 @@ export const inspectRepository = async (
   ]);
   const { errors: authoringErrors, ...authoringFields } = authoringState;
   const authoringPending = authoringState.authoringQuestion === "pending";
+  await detectPair(root, installed, inventory);
   const projectEvidence = inspectProjectEvidence(root, inventory, dependencies);
   const detection = detectDistribution(
     installed,
@@ -4672,6 +4809,18 @@ const recommendedReleaseTags = async (
   ).recommended;
 };
 
+const uiTermPreference = (emphasizeUiTerms?: boolean) =>
+  emphasizeUiTerms === undefined ? {} : { emphasizeUiTerms };
+
+const initialUiTerms = (
+  installed: Distribution | "cms",
+  options: ApplyOptions,
+  defaults: GlobalPreferences
+) =>
+  installed === "cms"
+    ? {}
+    : uiTermPreference(options.emphasizeUiTerms ?? defaults.emphasizeUiTerms);
+
 const selectionFrom = (
   options: ApplyOptions,
   inspect: SetupResult,
@@ -4714,6 +4863,7 @@ const selectionFrom = (
     curationBudget: curationBudgetSelectionFrom(options),
     developerChangelog:
       options.developerChangelog ?? defaults.developerChangelog,
+    ...initialUiTerms(installed, options, defaults),
     majorReleaseNaming,
     mobileReleaseNotePlacement:
       options.mobileReleaseNotePlacement ?? inferredMobilePlacement,
@@ -4723,6 +4873,7 @@ const selectionFrom = (
         ? "project-components"
         : undefined),
     newReleaseNoteSurfaces: options.newReleaseNoteSurfaces ?? "ask",
+    pairedMobile: options.pairedMobile,
     publicReleaseNotes:
       installed === "cms" ? undefined : options.publicReleaseNotes,
     publicVersioning,
@@ -4782,6 +4933,7 @@ const globalFor = (
   newReleaseNoteSurfaces = selection.newReleaseNoteSurfaces
 ): GlobalPreferences => ({
   developerChangelog: selection.developerChangelog,
+  ...uiTermPreference(selection.emphasizeUiTerms),
   majorReleaseNaming: selection.majorReleaseNaming,
   newReleaseNoteSurfaces,
   profile: "solo-developer",
@@ -4799,6 +4951,7 @@ const repoPolicyFor = (
   const policy: RepoPolicy = {
     developerChangelog: selection.developerChangelog,
     distribution: installed,
+    ...uiTermPreference(selection.emphasizeUiTerms),
     guidance: {
       backfillStatus: selection.backfillStatus,
       version: GUIDANCE_VERSION,
@@ -4836,6 +4989,9 @@ const repoPolicyFor = (
   }
   if (selection.releaseTags !== undefined) {
     policy.releaseTags = selection.releaseTags;
+  }
+  if (selection.pairedMobile !== undefined) {
+    policy.pairedMobile = selection.pairedMobile;
   }
   if (selection.sharedVersionLines !== undefined) {
     policy.sharedVersionLines = selection.sharedVersionLines;
@@ -4894,7 +5050,7 @@ const oneTemplateErrors = (
 // template with two or more public trains under the crossSurfaceVersioning
 // that same policy records. Every policy write passes through here, so a
 // stored template is rechecked whenever a later apply rewrites the policy.
-const releaseTagWriteErrors = (
+const policyWriteErrors = (
   inspect: SetupResult,
   candidates: CandidateWrite[]
 ): string[] =>
@@ -4902,7 +5058,12 @@ const releaseTagWriteErrors = (
     if (candidate.kind !== "repository-policy") {
       return [];
     }
-    const policy = JSON.parse(candidate.content) as RepoPolicy;
+    const { value: policy, errors } = validateRepoPolicy(
+      JSON.parse(candidate.content)
+    );
+    if (!policy) {
+      return errors;
+    }
     return oneTemplateErrors(
       policy.releaseTags,
       inspect,
@@ -4916,7 +5077,7 @@ const replaceState = async (
   installed: Distribution | "cms",
   candidates: CandidateWrite[]
 ): Promise<{ errors: string[]; writes: WriteRecord[] }> => {
-  const tagErrors = releaseTagWriteErrors(inspect, candidates);
+  const tagErrors = policyWriteErrors(inspect, candidates);
   if (tagErrors.length > 0) {
     return { errors: tagErrors, writes: [] };
   }
@@ -5075,6 +5236,9 @@ const updateGuidanceDisposition = async (
   // lower the other below what a newer helper already recorded. Answers to
   // the notice's questions are saved in the same write.
   const lines = {
+    ...(options.pairedMobile !== undefined && {
+      pairedMobile: options.pairedMobile,
+    }),
     ...(options.releaseTags !== undefined && {
       releaseTags: options.releaseTags,
     }),
@@ -5158,6 +5322,14 @@ const contextualPreferenceErrors = (
   installed: Distribution | "cms" | null
 ): string[] => {
   const errors: string[] = [];
+  if (
+    options.emphasizeUiTerms !== undefined &&
+    (installed === "cms" || typeof options.emphasizeUiTerms !== "boolean")
+  ) {
+    errors.push(
+      "emphasizeUiTerms must be a boolean and applies only to public history."
+    );
+  }
   const publicHistoryPreferenceRequested =
     options.majorReleaseNaming !== undefined ||
     options.releaseNoteGrouping !== undefined;
@@ -5195,6 +5367,20 @@ const contextualPreferenceErrors = (
   return errors;
 };
 
+const updateMobileSelection = (
+  options: ApplyOptions,
+  selection: Selection,
+  updates: Partial<RepoPolicy>
+) => {
+  if (options.pairedMobile !== undefined) {
+    selection.pairedMobile = options.pairedMobile;
+    updates.pairedMobile = options.pairedMobile;
+  }
+  if (options.sharedVersionLines !== undefined) {
+    selection.sharedVersionLines = options.sharedVersionLines;
+    updates.sharedVersionLines = options.sharedVersionLines;
+  }
+};
 const updateContextualPreferences = async (
   options: ApplyOptions,
   inspect: SetupResult,
@@ -5204,8 +5390,10 @@ const updateContextualPreferences = async (
   if (applicabilityErrors.length > 0) {
     return blockResult(inspect, applicabilityErrors);
   }
-  const selection: Selection = {};
-  const updates: Partial<RepoPolicy> = {};
+  const selection: Selection = uiTermPreference(options.emphasizeUiTerms);
+  const updates: Partial<RepoPolicy> = uiTermPreference(
+    options.emphasizeUiTerms
+  );
   const publicVersioning = publicVersioningSelectionFrom(options);
   if (publicVersioning) {
     selection.publicVersioning = publicVersioning;
@@ -5244,10 +5432,7 @@ const updateContextualPreferences = async (
     selection.releaseTags = options.releaseTags;
     updates.releaseTags = options.releaseTags;
   }
-  if (options.sharedVersionLines !== undefined) {
-    selection.sharedVersionLines = options.sharedVersionLines;
-    updates.sharedVersionLines = options.sharedVersionLines;
-  }
+  updateMobileSelection(options, selection, updates);
   const record = inspect.policy;
   if (
     Object.keys(updates).length === 0 ||
@@ -5576,7 +5761,7 @@ const persistSetup = async (
   installed: Distribution | "cms",
   candidates: CandidateWrite[]
 ): Promise<SetupResult> => {
-  const tagErrors = releaseTagWriteErrors(inspect, candidates);
+  const tagErrors = policyWriteErrors(inspect, candidates);
   if (tagErrors.length > 0) {
     return blockResult(inspect, tagErrors, selection);
   }
@@ -5694,6 +5879,16 @@ const sharedVersionLineApplyErrors = (
   inspect: SetupResult,
   installed: Distribution | "cms"
 ): string[] => {
+  if (
+    options.pairedMobile !== undefined &&
+    (options.scope === "run-only" ||
+      (installed !== "mobile" && installed !== "full") ||
+      (options.pairedMobile && !inspect.inventory.pairedMobileEligible))
+  ) {
+    return [
+      "Paired Mobile requires repository scope and both iOS and Android targets in one app.",
+    ];
+  }
   const lines = options.sharedVersionLines;
   if (lines && installed !== "full") {
     return ["Shared version lines apply only to full."];
@@ -5717,7 +5912,7 @@ const sharedVersionLineApplyErrors = (
 };
 
 // The tag setting is repository-only and names releases, so CMS history and
-// run-only setup never store it; releaseTagWriteErrors checks the trains.
+// run-only setup never store it; policyWriteErrors checks the trains.
 const releaseTagsApplyErrors = (
   options: ApplyOptions,
   installed: Distribution | "cms"
@@ -5767,7 +5962,9 @@ const authoringPreconditionErrors = (options: ApplyOptions): string[] => {
       ([key, value]) =>
         !AUTHORING_COMPANION_OPTIONS.has(key) &&
         value !== undefined &&
-        value !== false
+        (value !== false ||
+          key === "emphasizeUiTerms" ||
+          key === "pairedMobile")
     )
     .map(([key]) => key);
   const errors: string[] = [];
@@ -5901,7 +6098,9 @@ const communicationPreconditionErrors = (options: ApplyOptions): string[] => {
       ([key, value]) =>
         !COMMUNICATION_COMPANION_OPTIONS.has(key) &&
         value !== undefined &&
-        value !== false
+        (value !== false ||
+          key === "emphasizeUiTerms" ||
+          key === "pairedMobile")
     )
     .map(([key]) => key);
   const errors: string[] = [];
@@ -6377,9 +6576,11 @@ const valueOptionNames = new Set([
   "--guidance-backfill",
   "--major-release-naming",
   "--mobile-placement",
+  "--paired-mobile",
   "--new-surfaces",
   "--public-release-notes",
   "--release-note-environments",
+  "--emphasize-ui-terms",
   "--release-note-grouping",
   "--release-note-links",
   "--release-tags",
@@ -6517,6 +6718,9 @@ export const parseCli = (argv: string[]): ParsedCli => {
         "--developer-history",
         DEVELOPER_CHANGELOG_POLICIES
       ),
+      emphasizeUiTerms: values.has("--emphasize-ui-terms")
+        ? enumValue("--emphasize-ui-terms", ["on", "off"]) === "on"
+        : undefined,
       guidanceBackfill: enumValue("--guidance-backfill", BACKFILL_STATUSES),
       majorReleaseNaming: enumValue(
         "--major-release-naming",
@@ -6531,6 +6735,9 @@ export const parseCli = (argv: string[]): ParsedCli => {
         SURFACE_COMPONENT_SOURCES
       ),
       newReleaseNoteSurfaces: enumValue("--new-surfaces", SURFACE_POLICIES),
+      pairedMobile: values.has("--paired-mobile")
+        ? enumValue("--paired-mobile", ["on", "off"] as const) === "on"
+        : undefined,
       publicReleaseNotes: enumValue(
         "--public-release-notes",
         PUBLIC_RELEASE_NOTE_POLICIES
@@ -6565,8 +6772,39 @@ export const parseCli = (argv: string[]): ParsedCli => {
   };
 };
 
+const fsdStatus = async (args: string[]) => {
+  if (args.length !== 0 && !(args.length === 2 && args[0] === "--repo")) {
+    throw new Error("Usage: setup.ts full-self-drive [--repo PATH]");
+  }
+  const repo = resolve(args[1] ?? ".");
+  const policy = await readState(
+    join(repo, POLICY_FILENAME),
+    validateRepoPolicy
+  );
+  const status = inspectFullSelfDrive(repo);
+  const eligible = policy.state === "valid" && !policy.value?.publicVersioning;
+  return {
+    ...status,
+    automaticVersion: eligible && status.automaticVersion,
+    companion: findSimpleChanges(repo),
+    versionForApprovedRelease:
+      policy.value?.publicVersioning ??
+      (eligible && status.automaticVersion
+        ? {
+            major: "automatic",
+            minor: "automatic",
+            patch: "automatic",
+            suggestWhenAsking: false,
+          }
+        : SAFE_PUBLIC_VERSIONING),
+  };
+};
 const cli = async (): Promise<void> => {
   try {
+    if (process.argv[2] === "full-self-drive") {
+      process.stdout.write(json(await fsdStatus(process.argv.slice(3))));
+      return;
+    }
     const parsed = parseCli(process.argv.slice(2));
     const result =
       parsed.command === "inspect"

@@ -109,6 +109,8 @@ ships `1.1.0` first, Mobile catches up to `1.1.0` and skips `1.0.0`.
   contents. A catch-up gets its own section, never appended to another train's
   released one; in a shared `CHANGELOG.md`, use the repository's
   train-qualified headings, or ask before adding them.
+  Train headings delimit Markdown only; group single-surface feeds by screen or
+  product area, never by app name.
 - A Web deploy whose only new target changes belong to another member's
   reconciled release keeps Web's number.
 - Under `bump-shared`, verify that no other member's released section carries
@@ -136,3 +138,6 @@ share version numbers? Choose one:**
 Mark option 2 **Recommended** when detected versions already match or the
 owner asked to keep them in sync, otherwise option 1, with a one-clause reason.
 Record it with `--shared-version-lines '<json>'`.
+
+OTA counts as that train shipping for notes even without a version bump.
+Do not carry a frozen feed through catch-up without an owner decision and reason.

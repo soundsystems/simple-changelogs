@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.27.0 - 2026-12-11
+
+- **Mobile releases**:
+  - Keep iOS and Android on the same public version with shared notes, while
+    tracking separate build numbers. Turn on Paired Mobile for both platforms
+    without changing your website's release schedule.
+  - Check when each audience last saw an update. A series of internal notes
+    now flags a stale mobile feed, even when the app version stays the same.
+- **Release notes**:
+  - Choose whether to emphasize controls by name. New checks catch crowded
+    lists and redundant headings.
+  - For sites adding protected preview notes, the suggested layout opens
+    what's new on Home and links the full archive from the footer.
+- **Workflow**:
+  - Ask for more detail without turning off your usual short answers.
+  - An approved version now carries through preparation and verification.
+    A compatible Simple Changes installation can also share a local
+    Full Self-Drive preference without changing your repository settings.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-11T18:21:58-06:00" -->
+
 ## 0.26.2 - 2026-11-18
 
 - **Bug Fixes & Improvements**:

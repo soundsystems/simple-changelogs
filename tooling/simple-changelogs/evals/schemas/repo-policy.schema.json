@@ -12,6 +12,23 @@
   ],
   "allOf": [
     {
+      "if": { "required": ["pairedMobile"] },
+      "then": {
+        "properties": { "distribution": { "enum": ["mobile", "full"] } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "pairedMobile": { "const": true } },
+        "required": ["pairedMobile"]
+      },
+      "then": {
+        "properties": {
+          "crossSurfaceVersioning": { "not": { "const": "shared" } }
+        }
+      }
+    },
+    {
       "if": {
         "allOf": [
           {
@@ -91,6 +108,7 @@
     "publicVersioning": {
       "$ref": "#/$defs/publicVersioning"
     },
+    "pairedMobile": { "type": "boolean" },
     "mobileReleaseNotePlacement": {
       "enum": ["store-only", "web-tabs", "web-page", "mobile-only"]
     },
@@ -114,6 +132,7 @@
         "disabled"
       ]
     },
+    "emphasizeUiTerms": { "type": "boolean" },
     "releaseNoteGrouping": {
       "enum": ["product-areas", "flat"]
     },

@@ -127,3 +127,11 @@ The handoff should state:
 
 Do not imply that historical completeness was proven when unavailable tags,
 missing release data, shallow history, or vague commits limited the audit.
+
+### A destination fell behind
+
+Never flip old internal records. Add customer notes beside them by verified
+ship date, else one dated catch-up. Check regular-user access now, describe
+current behavior and list exclusions (removed, replaced or gated) with reasons.
+Recap once in the next newest-only view. Version-only triggers won't reopen
+an already seen version.

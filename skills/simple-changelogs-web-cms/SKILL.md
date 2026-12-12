@@ -20,7 +20,7 @@ Requires Git for repository work; bundled TypeScript helpers require Bun 1.3 or
 later, and `scripts/check-fork-sync.sh` requires a POSIX shell. When one is
 missing, report it instead of improvising the helper's work by hand.
 
-Current guidance version: 26
+Current guidance version: 27
 
 Guidance is a distribution-specific behavior checkpoint, not the Simple
 Changelogs family version or installed source revision. Installation reports
@@ -71,7 +71,7 @@ access, release, source-of-truth, or surface rules.
 
 Talk to people and other agents as `references/communication.md` says. When
 inspection reports `communication.style` as `ultra-simple`, also follow its
-Ultra-Simple Mode section.
+Ultra-Simple Mode section unless asked otherwise now.
 
 ## Reference router
 

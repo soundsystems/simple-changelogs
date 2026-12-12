@@ -216,10 +216,17 @@
         "questions": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 6,
           "uniqueItems": true,
           "items": {
-            "enum": ["shared-version-lines", "release-tags", "authoring-models"]
+            "enum": [
+              "shared-version-lines",
+              "release-tags",
+              "authoring-models",
+              "paired-mobile",
+              "mobile-destination-audit",
+              "emphasize-ui-terms"
+            ]
           }
         }
       }
@@ -483,6 +490,7 @@
         "newReleaseNoteSurfaceComponents": {
           "$ref": "#/$defs/surfaceComponentSource"
         },
+        "pairedMobile": { "type": "boolean" },
         "mobileReleaseNotePlacement": {
           "$ref": "#/$defs/mobileReleaseNotePlacement"
         },
@@ -492,6 +500,7 @@
         "releaseNoteEnvironmentScope": {
           "$ref": "#/$defs/releaseNoteEnvironmentScope"
         },
+        "emphasizeUiTerms": { "type": "boolean" },
         "releaseNoteGrouping": { "$ref": "#/$defs/releaseNoteGrouping" },
         "releaseNoteLinks": {
           "$ref": "#/$defs/releaseNoteLinks"
@@ -559,6 +568,7 @@
         "signatures": { "enum": ["agent-and-timestamp", "none"] },
         "newReleaseNoteSurfaces": { "$ref": "#/$defs/surfacePolicy" },
         "publicVersioning": { "$ref": "#/$defs/publicVersioning" },
+        "emphasizeUiTerms": { "type": "boolean" },
         "releaseNoteGrouping": { "$ref": "#/$defs/releaseNoteGrouping" },
         "setupStyle": { "enum": ["recommended", "customized"] }
       }
@@ -796,6 +806,7 @@
             }
           }
         },
+        "pairedMobileEligible": { "const": true },
         "versionTrains": {
           "type": "array",
           "items": {
@@ -902,6 +913,7 @@
         "backfillStatus": { "$ref": "#/$defs/backfillStatus" },
         "developerChangelog": { "enum": ["required", "optional"] },
         "majorReleaseNaming": { "$ref": "#/$defs/majorReleaseNaming" },
+        "pairedMobile": { "type": "boolean" },
         "mobileReleaseNotePlacement": {
           "$ref": "#/$defs/mobileReleaseNotePlacement"
         },
@@ -915,6 +927,7 @@
         "releaseNoteEnvironmentScope": {
           "$ref": "#/$defs/releaseNoteEnvironmentScope"
         },
+        "emphasizeUiTerms": { "type": "boolean" },
         "releaseNoteGrouping": { "$ref": "#/$defs/releaseNoteGrouping" },
         "releaseNoteLinks": {
           "$ref": "#/$defs/releaseNoteLinks"

@@ -312,6 +312,10 @@ flat but still allows nested outcomes beneath one named feature. Show this
 default in the receipt; ask the grouping choice only on **Customize**, **Change
 something**, or an explicit grouping request.
 
+Ask “Bold exact UI labels once per bullet?” Offer Off (default) or On
+(`--emphasize-ui-terms off|on`). Use the same choice on guidance update;
+leave saved answers intact. Apply separately from guidance disposition.
+
 During every public-history onboarding, ask **Should stable major releases have
 descriptive names? Choose one:**
 
@@ -546,6 +550,7 @@ Repository scope writes visible policy beside the histories. All-projects scope
 also writes a private `preferences.json` containing only:
 
 - `developerChangelog`
+- `emphasizeUiTerms` (optional)
 - `releaseNoteGrouping`
 - `majorReleaseNaming`
 - `signatures`
@@ -695,3 +700,12 @@ Web+CMS setup stages standard and CMS policy together. If authentication,
 protected-route evidence, path containment, or validation fails, neither policy
 is accepted as complete. A resumed helper run verifies any transaction-owned
 file before completing the missing writes.
+
+### Paired Mobile
+
+Only if `pairedMobileEligible`: ask whether iOS and Android should share
+one public version and notes, retaining platform differences and separate
+build counters. Web stays independent. No migration. For explicit consent use
+`setup.ts apply --paired-mobile on --confirm` at repository scope; commit the
+policy. For `mobile-destination-audit`, ask if mobile notes fell behind;
+audit only with consent. See testing-notes.md.

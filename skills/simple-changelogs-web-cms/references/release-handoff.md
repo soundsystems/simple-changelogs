@@ -198,3 +198,8 @@ gate, prepare a forward release fix instead of rewriting published history.
 Use only the reason/action pairs defined by the receipt schema. Both are null
 only when no action is required. Keep credentials, hidden reasoning, raw user
 prompts, and developer-only evidence out of public prose and receipts.
+
+`setup.ts full-self-drive` inspects a clone-local preference. Configure in
+Simple Changes only (`setup --full-self-drive`, or add `--disable`; confirm
+the preview). Both installations must match. It changes neither explicit
+policy nor release authority.

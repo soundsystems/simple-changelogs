@@ -1,5 +1,5 @@
 import { types as utilTypes } from "node:util";
-import { releaseTagsErrors } from "../setup.ts";
+import { checkPairedPolicy, releaseTagsErrors } from "../setup.ts";
 import {
   ACTIVATION_MODES,
   ASSERTION_KINDS,
@@ -442,6 +442,7 @@ const repoPolicyBase = objectOf({
   curationBudget: optional(curationBudget),
   developerChangelog: enumOf(DEVELOPER_CHANGELOG_POLICIES),
   distribution: optional(enumOf(DISTRIBUTIONS)),
+  emphasizeUiTerms: optional(booleanValue),
   guidance: objectOf({
     backfillStatus: enumOf(BACKFILL_STATUSES),
     version: integer(1),
@@ -450,6 +451,7 @@ const repoPolicyBase = objectOf({
   mobileReleaseNotePlacement: optional(enumOf(MOBILE_RELEASE_NOTE_PLACEMENTS)),
   newReleaseNoteSurfaceComponents: optional(enumOf(SURFACE_COMPONENT_SOURCES)),
   newReleaseNoteSurfaces: enumOf(SURFACE_POLICIES),
+  pairedMobile: optional(booleanValue),
   publicReleaseNotes: optional(enumOf(PUBLIC_RELEASE_NOTE_POLICIES)),
   publicVersioning: optional(
     objectOf({
@@ -479,6 +481,7 @@ const repoPolicyBase = objectOf({
 
 const globalPreferences = objectOf({
   developerChangelog: enumOf(DEVELOPER_CHANGELOG_POLICIES),
+  emphasizeUiTerms: optional(booleanValue),
   majorReleaseNaming: optional(enumOf(MAJOR_RELEASE_NAMING_POLICIES)),
   newReleaseNoteSurfaces: enumOf(SURFACE_POLICIES),
   profile: literal("solo-developer"),
@@ -540,6 +543,7 @@ const repoPolicy: Validator = (value, path, errors) => {
       `${childPath(path, "mobileReleaseNotePlacement")} is required for full distribution guidance version 6 or newer`
     );
   }
+  checkPairedPolicy(value, errors);
   sharedVersionLineErrors(value, childPath(path, "sharedVersionLines"), errors);
 };
 

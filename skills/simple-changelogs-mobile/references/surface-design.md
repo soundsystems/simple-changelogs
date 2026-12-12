@@ -71,25 +71,17 @@ Normalize an unambiguous doubled strong wrapper such as
 markers as a content error to correct at the source; do not guess at nesting or
 silently discard punctuation.
 
-Use semantic strong emphasis as a sparse scan anchor for the smallest exact
-named product term. Product and app surfaces, core components, filters,
-categories, formats, and other public product-contract nouns are good
-candidates. Do not emphasize connective prose, descriptive filler, whole
-sentences, or every repeated noun.
+Use the smallest exact named product term. Product and app surfaces, core
+components, filters and categories can qualify. Follow `emphasizeUiTerms`
+for UI labels. Focus on capability and practical outcome, not every gesture.
+Test safe rendering of plain, repeated, malformed and reserved text; convey
+emphasis without relying on color alone.
 
-Keep feature bullets focused on the capability and practical outcome rather
-than inventorying every emoji, gesture, shortcut, role-specific recommendation,
-or transient control state.
-
-Keep emphasis accessible without relying on color alone, escape or render
-untrusted text safely, and cover plain text, repeated terms, malformed markers,
-and emphasized text containing reserved characters in renderer tests.
 ## Group titles and categories
 
-When `releaseNoteGrouping` is `product-areas`, use short user-facing product
-areas rather than implementation, commit, or release-process labels. Structured
-entries should provide the group explicitly for new work; a renderer may map
-legacy singleton notes only when the category is stable and unambiguous.
+Under `product-areas`, group single-platform, tabbed and in-app feeds by
+screen or product area, never app, platform, implementation, commit or release
+labels. Set groups explicitly; infer legacy groups only when unambiguous.
 
 Render exactly one group for each title in a release. Merge matching groups
 across the whole release, order them by user importance, and keep a singleton

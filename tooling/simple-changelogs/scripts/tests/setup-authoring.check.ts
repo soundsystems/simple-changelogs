@@ -992,7 +992,10 @@ describe("authoring question and inspection", () => {
     const before = await inspectFixture(fixture);
     expect(before.status).toBe("already-configured");
     expect(before.unresolvedQuestions).toEqual(["authoring-models"]);
-    expect(before.guidanceUpdate?.questions).toEqual(["authoring-models"]);
+    expect(before.guidanceUpdate?.questions).toEqual([
+      "emphasize-ui-terms",
+      "authoring-models",
+    ]);
 
     const result = await applyAuthoring(fixture, JSON.stringify(EMPTY_SIDECAR));
     expect(result.command).toBe("apply");
@@ -1008,7 +1011,7 @@ describe("authoring question and inspection", () => {
     ]);
     expect(result.summary).toContain("Commit this file with your policy");
     expect(result.summary).toContain("0.26.0 or later");
-    expect(Object.hasOwn(result.guidanceUpdate ?? {}, "questions")).toBe(false);
+    expect(result.guidanceUpdate?.questions).toEqual(["emphasize-ui-terms"]);
     // The policy is untouched; only the sidecar was written.
     expect(
       JSON.parse(

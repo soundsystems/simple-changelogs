@@ -12,9 +12,19 @@ import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { spawnSync, stdin } from "bun";
 
+import {
+  loadMobile,
+  MobileError,
+  mobileGap,
+  mobileWarnings,
+  pairedReceipt,
+} from "./lib/mobile.ts";
+
 const USAGE = `Usage: handoff.ts <command> [options]
 
 Commands:
+  paired-mobile --findings FILE   Read paired version and builds at HEAD.
+  mobile-check [--findings FILE]  Check mobile destination history.
   digest json [FILE]       SHA-256 of FILE's canonical JSON, such as the
                            priorReceiptDigest of a receipt.
   digest policy [FILE]     effectivePolicyDigest of an effective-policy input.
@@ -422,6 +432,43 @@ const nullableText = (value: unknown): string | null =>
  * negotiated version, request echoes, revisions, both digests, and the phase's
  * release record. It checks only its own inputs, never the protocol.
  */
+// Acceptance fills the formerly null selection, but the approval is bound
+// to classify. Reconstruct that digest only if every other input still matches.
+const approvedDigest = (
+  input: Parameters<typeof decisionDigest>[0],
+  request: Record<string, unknown>,
+  prior: Record<string, unknown> | null
+) => {
+  const current = decisionDigest(input);
+  if (
+    !(prior && isRecord(prior.versionDecision)) ||
+    request.priorReceiptDigest !== digestCanonicalJson(prior) ||
+    prior.transactionId !== request.transactionId ||
+    prior.effectivePolicyDigest !== input.effectivePolicyDigest ||
+    prior.decisionDigest !== request.approvedDecisionDigest ||
+    input.selectedVersion === null ||
+    request.approvedVersion !== input.selectedVersion
+  ) {
+    return current;
+  }
+  const previous = prior.versionDecision;
+  const followsAsk =
+    request.phase === "prepare" &&
+    prior.phase === "classify" &&
+    prior.status === "decision-required" &&
+    previous.selectedVersion === null &&
+    previous.resolution === "approval-required";
+  const followsPreparation =
+    request.phase === "verify" &&
+    prior.phase === "prepare" &&
+    prior.status === "prepared" &&
+    previous.selectedVersion === input.selectedVersion;
+  if (!(followsAsk || followsPreparation)) {
+    return current;
+  }
+  const pending = decisionDigest({ ...input, selectedVersion: null });
+  return pending === request.approvedDecisionDigest ? pending : current;
+};
 export const assembleReceipt = ({
   findings: findingsValue,
   now,
@@ -466,19 +513,23 @@ export const assembleReceipt = ({
   const evidence = strings(findings.evidence, "findings.evidence");
   return {
     checks: strings(findings.checks, "findings.checks"),
-    decisionDigest: decisionDigest({
-      boundary: String(request.boundary),
-      currentVersion: nullableText(versionDecision?.currentVersion),
-      effectivePolicyDigest: policyDigest,
-      impact: String(findings.releaseImpact),
-      inputTargetRevision: String(request.inputTargetRevision),
-      releaseTrain: String(request.releaseTrain),
-      selectedVersion: nullableText(versionDecision?.selectedVersion),
-      suggestedVersion: nullableText(versionDecision?.suggestedVersion),
-      transactionId: String(request.transactionId),
-      versionLine: line,
-      versionOwner: policy.versionOwner,
-    }),
+    decisionDigest: approvedDigest(
+      {
+        boundary: String(request.boundary),
+        currentVersion: nullableText(versionDecision?.currentVersion),
+        effectivePolicyDigest: policyDigest,
+        impact: String(findings.releaseImpact),
+        inputTargetRevision: String(request.inputTargetRevision),
+        releaseTrain: String(request.releaseTrain),
+        selectedVersion: nullableText(versionDecision?.selectedVersion),
+        suggestedVersion: nullableText(versionDecision?.suggestedVersion),
+        transactionId: String(request.transactionId),
+        versionLine: line,
+        versionOwner: policy.versionOwner,
+      },
+      request,
+      prior
+    ),
     effectivePolicyDigest: policyDigest,
     evidence:
       version === 2 && line
@@ -654,6 +705,9 @@ const runReceipt = async (
     priorFile === undefined ? Promise.resolve(null) : readJson(priorFile),
     providedReceiptVersions(),
   ]);
+  for (const warning of await mobileWarnings(repo, request)) {
+    process.stderr.write(`Warning: ${warning}\n`);
+  }
   const paths = isRecord(findings)
     ? strings(findings.paths, "findings.paths")
     : [];
@@ -686,7 +740,28 @@ export const run = async (argv: string[]): Promise<number> => {
   const { flags, positional } = parseArgs(rest);
   const repo = resolve(flags.get("--repo") ?? process.cwd());
   let output: string;
-  if (command === "digest") {
+  if (
+    command === "paired-mobile" &&
+    !positional.length &&
+    flags.has("--findings")
+  ) {
+    output = JSON.stringify(
+      pairedReceipt(repo, await readJson(flags.get("--findings"))),
+      null,
+      2
+    );
+  } else if (command === "mobile-check" && !positional.length) {
+    const gap = flags.has("--findings")
+      ? mobileGap(await readJson(flags.get("--findings")))
+      : await loadMobile(repo);
+    if (!gap || gap.blocked) {
+      throw new CliError(gap?.message ?? "Missing mobile update history.");
+    }
+    if (gap.updates) {
+      process.stderr.write(`Warning: ${gap.message}\n`);
+    }
+    output = JSON.stringify(gap, null, 2);
+  } else if (command === "digest") {
     output = await runDigest(positional[0], positional.slice(1), flags, repo);
   } else if (command === "receipt" && positional.length === 0) {
     output = await runReceipt(flags, repo);
@@ -701,7 +776,7 @@ if (import.meta.main) {
   try {
     process.exitCode = await run(process.argv.slice(2));
   } catch (error) {
-    if (!(error instanceof CliError)) {
+    if (!(error instanceof CliError || error instanceof MobileError)) {
       throw error;
     }
     process.stderr.write(`${error.message}\n`);

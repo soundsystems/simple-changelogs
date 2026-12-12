@@ -345,6 +345,8 @@ describe("setup-result.schema.json", () => {
     expect(notice.guidanceUpdate?.questions).toEqual([
       "shared-version-lines",
       "release-tags",
+      "emphasize-ui-terms",
+      "mobile-destination-audit",
       "authoring-models",
     ]);
     expect(recorded.policy?.state).toBe("valid");

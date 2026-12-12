@@ -119,6 +119,26 @@ const copies = (
 // hand-edited and are compared modulo that name instead.
 const syncRules = (): SyncRule[] => [
   ...copies(
+    `${TOOLING_SCRIPTS}/lib/full-self-drive.ts`,
+    changelogDistributions,
+    "scripts/lib/full-self-drive.ts"
+  ),
+  ...copies(
+    `${TOOLING_SCRIPTS}/lib/mobile.ts`,
+    [FULL, "simple-changelogs-mobile"],
+    "scripts/lib/mobile.ts"
+  ),
+  ...copies(
+    `${TOOLING_SCRIPTS}/lib/no-mobile.ts`,
+    [
+      CMS,
+      WEB_CMS,
+      "simple-changelogs-web",
+      "simple-changelogs-skill-maintainer",
+    ],
+    "scripts/lib/mobile.ts"
+  ),
+  ...copies(
     `${TOOLING_SCRIPTS}/setup.ts`,
     changelogDistributions,
     "scripts/setup.ts"
