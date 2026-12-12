@@ -103,6 +103,8 @@ encode an uncertain or independently versioned relationship.
 
 ## Release-Note Destinations
 
+- Check single-platform, tabbed and in-app groups by screen or product area,
+  never app name.
 - Public `when-useful` actions allowed by `releaseNoteLinks` reach same-release
   product routes for eligible customers and never reuse protected CMS
   destinations.
@@ -172,6 +174,10 @@ encode an uncertain or independently versioned relationship.
   them.
 
 ## Useful Automated Checks
+
+In structured feeds, flag a sole group per surface in CI if its title or
+heading text matches the app, product or platform (ignore case, markup and
+trailing punctuation) and two or more bullets lead with different bold areas.
 
 When local architecture supports them, tests may enforce:
 

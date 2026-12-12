@@ -174,6 +174,7 @@ export interface RepoPolicy {
   curationBudget?: CurationBudget;
   developerChangelog: DeveloperChangelogPolicy;
   distribution?: Distribution;
+  emphasizeUiTerms?: boolean;
   guidance: {
     version: number;
     backfillStatus: BackfillStatus;
@@ -182,6 +183,7 @@ export interface RepoPolicy {
   mobileReleaseNotePlacement?: MobileReleaseNotePlacement;
   newReleaseNoteSurfaceComponents?: SurfaceComponentSource;
   newReleaseNoteSurfaces: SurfacePolicy;
+  pairedMobile?: boolean;
   publicReleaseNotes?: PublicReleaseNotePolicy;
   publicVersioning?: PublicVersioningPolicy;
   releaseNoteEnvironmentScope?: ReleaseNoteEnvironmentScope;
@@ -195,6 +197,7 @@ export interface RepoPolicy {
 
 export interface GlobalPreferences {
   developerChangelog: DeveloperChangelogPolicy;
+  emphasizeUiTerms?: boolean;
   majorReleaseNaming?: MajorReleaseNamingPolicy;
   newReleaseNoteSurfaces: SurfacePolicy;
   profile: "solo-developer";
@@ -229,6 +232,7 @@ export interface SetupSelection {
   crossSurfaceVersioning?: CrossSurfaceVersioning;
   curationBudget?: CurationBudget;
   developerChangelog?: DeveloperChangelogPolicy;
+  emphasizeUiTerms?: boolean;
   majorReleaseNaming?: MajorReleaseNamingPolicy;
   mobileReleaseNotePlacement?: MobileReleaseNotePlacement;
   newReleaseNoteSurfaceComponents?: SurfaceComponentSource;

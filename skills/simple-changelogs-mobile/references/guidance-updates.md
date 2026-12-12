@@ -29,6 +29,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 21
 - Guidance 25
 - Guidance 26
+- Guidance 27
 
 ## Guidance 1
 
@@ -409,3 +410,8 @@ prior-receipt digests and assembles the receipt at the negotiated version.
 Simple Changes still validates it.
 
 Policy files are unchanged and no backfill is needed.
+
+<!-- simple-changelogs-guidance-update version="27" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. Review mobile feed gaps by audience and optionally pair iOS and Android versions." -->
+## Guidance 27
+
+Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. Review mobile feed gaps by audience and optionally pair iOS and Android versions. Existing settings and published history stay unchanged unless approved.

@@ -144,3 +144,30 @@ or approval. Local-only preparation hands off saved paths, copy, and the pending
 publish step. Name missing authority/credentials. Infer no build, submission,
 invitation, messaging, rollout, production promotion, provider setup, or
 product-data-write authority.
+
+### Mobile delivery gate
+
+At the shipping commit verify what a signed-in nonstaff user can reach now,
+without a flag, role or migration barrier. Include those outcomes in that
+audience's product feed on delivery, including beta and OTA. Never leak beta
+notes to production before production delivery. What to Test and Web notes
+do not count. Keep installed version/build/runtime unchanged for OTA; record
+a unique update ID or sequence and date. Do not invent store versions.
+
+At finalize run `scripts/handoff.ts mobile-check` on chronological
+`.simple-changelogs-mobile.json` (also checked by mobile prepare/verify and
+reported by `query.ts gaps`), or pass equivalent history with `--findings FILE`:
+
+```json
+{"schemaVersion":1,"targetAudience":"beta","updates":[{"id":"ota-8","audience":"beta","version":"1.3.0","date":"2026-12-11","items":[{"productFacing":true},{"productFacing":false,"internalReason":"Staff tooling only"}]}]}
+```
+
+Explain every omission. Warn on zero visible items; block at `updateLimit`
+(default 3 consecutive deliveries) or beyond `dayLimit` (30 days) per audience.
+Without a ledger, inspect equivalent evidence manually; missing data is no pass.
+
+If paired, run `scripts/handoff.ts paired-mobile --findings FILE` with
+`{"version":"1.3.0","ios":{"build":"42"},"android":{"build":"82"}}`.
+Review one shared note plus platform-specific differences, then hand the
+HEAD-bound result to Simple Changes for joint submission, hold and any
+explicit split with catch-up. This receipt grants no publishing authority.

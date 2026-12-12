@@ -101,6 +101,19 @@ const EXPECTED_TABLE: Record<string, string[]> = {
   "tooling/simple-changelogs/scripts/lib/changelog-parse.ts": PORTABLE.map(
     (name) => `skills/${name}/scripts/lib/changelog-parse.ts`
   ),
+  "tooling/simple-changelogs/scripts/lib/full-self-drive.ts":
+    EVERY_CHANGELOG.map(
+      (name) => `skills/${name}/scripts/lib/full-self-drive.ts`
+    ),
+  "tooling/simple-changelogs/scripts/lib/mobile.ts": [FULL, MOBILE].map(
+    (name) => `skills/${name}/scripts/lib/mobile.ts`
+  ),
+  "tooling/simple-changelogs/scripts/lib/no-mobile.ts": [
+    WEB,
+    WEB_CMS,
+    SKILL_MAINTAINER,
+    CMS,
+  ].map((name) => `skills/${name}/scripts/lib/mobile.ts`),
   "tooling/simple-changelogs/scripts/query.ts": PORTABLE.map(
     (name) => `skills/${name}/scripts/query.ts`
   ),
@@ -126,6 +139,9 @@ const CANONICAL_TOOLING_FILES = [
   "tooling/simple-changelogs/scripts/handoff.ts",
   "tooling/simple-changelogs/scripts/query.ts",
   "tooling/simple-changelogs/scripts/lib/changelog-parse.ts",
+  "tooling/simple-changelogs/scripts/lib/full-self-drive.ts",
+  "tooling/simple-changelogs/scripts/lib/mobile.ts",
+  "tooling/simple-changelogs/scripts/lib/no-mobile.ts",
   "tooling/simple-changelogs/evals/schemas/changelog-capabilities.schema.json",
   "tooling/simple-changelogs/evals/schemas/changelog-receipt.schema.json",
   "tooling/simple-changelogs/evals/schemas/changelog-request.schema.json",
@@ -280,7 +296,7 @@ describe("sync-distros", () => {
     expect(sorted(report.drifted.map(({ target }) => target))).toEqual(
       sorted([MISSING_COPY, PROTOCOL_COPY, SETUP_COPY])
     );
-    expect(report.inSync).toBe(79);
+    expect(report.inSync).toBe(91);
     expect(await read(root, SETUP_COPY)).toBe("// drifted\n");
     await expect(read(root, MISSING_COPY)).rejects.toThrow();
   });
@@ -293,7 +309,7 @@ describe("sync-distros", () => {
     const second = await syncDistributions(root, { write: true });
 
     expect(first.drifted).toHaveLength(3);
-    expect(second).toEqual({ drifted: [], inSync: 82 });
+    expect(second).toEqual({ drifted: [], inSync: 94 });
     expect(await read(root, SETUP_COPY)).toBe(
       await read(REPOSITORY_ROOT, SETUP_COPY)
     );
@@ -312,7 +328,7 @@ describe("sync-distros", () => {
 
     const checked = await syncDistributions(root, { write: false });
     expect(checked.drifted.map(({ target }) => target)).toEqual([checker]);
-    expect(checked.inSync).toBe(81);
+    expect(checked.inSync).toBe(93);
 
     // A restrictive umask must not strip the restored checker's permissions.
     const umask = process.umask(0o077);
@@ -660,7 +676,11 @@ describe("sync-distros", () => {
 
     const report = await syncDistributions(root, { write: true });
 
-    expect(report.drifted.map(({ target }) => target)).toEqual([parse]);
+    expect(report.drifted.map(({ target }) => target)).toEqual([
+      `${lib}/full-self-drive.ts`,
+      `${lib}/mobile.ts`,
+      parse,
+    ]);
     expect((await lstat(join(root, lib))).isDirectory()).toBe(true);
     expect(await read(root, parse)).toBe(await read(REPOSITORY_ROOT, parse));
   });
@@ -794,7 +814,7 @@ describe("sync-distros", () => {
       `Out of sync: ${SETUP_COPY} (from tooling/simple-changelogs/scripts/setup.ts)`
     );
     expect(checked.stdout).toContain(
-      "79 byte-synced files already matched; 3 drifted."
+      "91 byte-synced files already matched; 3 drifted."
     );
     expect(await read(root, SETUP_COPY)).toBe("// drifted\n");
 
@@ -805,7 +825,7 @@ describe("sync-distros", () => {
     const clean = await runCli(root, "--check");
     expect(clean).toMatchObject({
       exitCode: 0,
-      stdout: "82 byte-synced files already matched; 0 drifted.\n",
+      stdout: "94 byte-synced files already matched; 0 drifted.\n",
     });
 
     const misuse = await runCli(root, "--write");

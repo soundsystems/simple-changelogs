@@ -20,6 +20,7 @@
     "newReleaseNoteSurfaces": {
       "enum": ["ask", "allow", "existing-only"]
     },
+    "emphasizeUiTerms": { "type": "boolean" },
     "releaseNoteGrouping": { "enum": ["product-areas", "flat"] },
     "setupStyle": { "enum": ["recommended", "customized"] },
     "publicVersioning": {

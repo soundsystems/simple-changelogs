@@ -31,6 +31,7 @@ file records decisions; it does not copy the skill's prose rules.
     "backfillStatus": "completed"
   },
   "developerChangelog": "required",
+  "emphasizeUiTerms": false,
   "releaseNoteGrouping": "product-areas",
   "majorReleaseNaming": "named",
   "signatures": "agent-and-timestamp",
@@ -67,6 +68,8 @@ some history unchanged on purpose.
 - `optional`: the repository keeps only `CHANGELOG.md`. Preserve technical
   context in commit, pull, or merge request descriptions instead, and create
   `DEVELOPER_CHANGELOG.md` only when the user explicitly asks for one.
+
+`emphasizeUiTerms` (boolean, default false) opts into bold UI labels.
 
 `releaseNoteGrouping` accepts:
 

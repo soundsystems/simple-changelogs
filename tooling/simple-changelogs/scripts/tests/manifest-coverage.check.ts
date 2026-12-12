@@ -1101,6 +1101,23 @@ describe("portable guidance consistency", () => {
 
     for (const { classification, design, surfaces, verification } of packages) {
       expect(classification).toContain("Selected Product Release-Note Copy");
+      expect(classification).toContain("emphasizeUiTerms: true");
+      expect(collapseWhitespace(classification)).toContain(
+        "once per bullet at first mention"
+      );
+      for (const reference of [
+        classification,
+        design,
+        surfaces,
+        verification,
+      ]) {
+        expect(collapseWhitespace(reference)).toContain(
+          "screen or product area"
+        );
+      }
+      expect(collapseWhitespace(verification)).toContain(
+        "two or more bullets lead with different bold areas"
+      );
       expect(classification).toContain("one concrete idea per bullet");
       expect(classification).toContain(
         "administrator-only capability belongs in canonical customer history only"

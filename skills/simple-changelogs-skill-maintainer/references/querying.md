@@ -39,7 +39,11 @@ Subcommands:
 - `check`: structure lint for unrecognized or ambiguous release headings,
   duplicate `Unreleased` headings, malformed signature comments, unclosed code
   fences or HTML comments, and unindented or ordered-list lines that are not
-  entries. One empty `Unreleased` heading is valid; a missing or non-leading
+  entries. Customer `Unreleased` rejects a sole nested group repeating an
+  enclosing heading. Explicit `product-areas` also rejects blank lines between
+  bullets or over five flat bullets per heading (except **Bug Fixes &
+  Improvements** for the count). Lint before cutting; no history regrouping.
+  One empty `Unreleased` heading is valid; a missing or non-leading
   one is a note. It also holds App Store notes (Fastlane
   `metadata/<locale>/release_notes.txt`, 4,000) and Google Play notes
   (Fastlane `metadata/android/<locale>/changelogs/*.txt` or Gradle Play

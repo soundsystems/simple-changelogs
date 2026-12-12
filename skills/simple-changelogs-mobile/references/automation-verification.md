@@ -98,6 +98,8 @@ encode an uncertain or independently versioned relationship.
 
 ## Release-Note Destinations
 
+- Check single-platform, tabbed and in-app groups by screen or product area,
+  never app name.
 - For a finalized test build, the checklist and platform copy exist in the
   repository, identify the exact app, platform, source revision, artifact, and
   locale/track when applicable, and describe steps plus expected results.
@@ -170,6 +172,10 @@ encode an uncertain or independently versioned relationship.
   them.
 
 ## Useful Automated Checks
+
+In structured feeds, flag a sole group per surface in CI if its title or
+heading text matches the app, product or platform (ignore case, markup and
+trailing punctuation) and two or more bullets lead with different bold areas.
 
 When local architecture supports them, tests may enforce:
 

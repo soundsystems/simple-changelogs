@@ -23,6 +23,7 @@ curated section; never add a separate curation prompt.
 - Highlights are one-sentence bullets with no sub-bullets and no
   implementation detail, grouped per the repository's `releaseNoteGrouping`
   policy.
+- On single-surface feeds group by screen or product area, never app name.
 - One rollup line ends the section: it summarizes the remainder in plain
   language and points at the full changelog (for example, "Plus N smaller
   fixes and improvements. See CHANGELOG.md for the complete list.").

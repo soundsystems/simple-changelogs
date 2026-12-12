@@ -77,23 +77,16 @@ explicitly needs technical release notes.
 
 ## Selected Product Release-Note Copy
 
-After an item qualifies for canonical customer history, write any selected
-product-surface version as a compact editorial update:
+Express one concrete idea per bullet. Lead with the named capability or
+outcome, then any non-obvious benefit. Use the product's voice, consistent
+capitalization and parallel phrasing. Cut hype, blame, implementation proof
+and filler. Adapt copy to each destination; don't sell a repair as a launch.
 
-- Express one concrete idea per bullet.
-- Lead with the named user-facing capability or outcome, then state the
-  practical benefit when it is not self-evident.
-- Use calm, declarative language that matches the product's established voice.
-- Keep names, capitalization, punctuation, and grammatical shape consistent
-  across bullets in the same release.
-- Use emphasis sparingly for a real product term that helps readers scan; do
-  not decorate ordinary prose.
-
-Avoid hype, jokes that obscure meaning, blame, implementation proof, exhaustive
-background, and defect-confessional wording such as "fixed our broken login."
-Do not make a routine repair sound like a newly launched capability. Rewrite
-surface copy independently when a canonical history bullet is accurate but too
-detailed, too broad, or poorly shaped for the selected destination.
+With `emphasizeUiTerms: true`, bold each exact UI label or product area
+once per bullet at first mention, following the glossary: Open **Settings**.
+Never bold sentences, benefits, messages, people, companies or generic words.
+Render strong text on every synced UI; count visible text, not markers.
+Strip markup before measuring plain-text store copy.
 
 ## Audience Profiles and Public Technical Ledgers
 
@@ -416,11 +409,12 @@ a nonexistent prior flow.
 
 ## Grouping and Wording Examples
 
-When `releaseNoteGrouping` is `product-areas`, group related bullets under
-short product areas users recognize, not implementation layers, commits, or
-release mechanics. Merge every matching area across the release, then order the
-groups by user importance. Use a flat bullet instead of creating a one-bullet
-category merely for symmetry.
+With `releaseNoteGrouping` set to `product-areas`, file each addition under
+the matching `- **Area**:` or start one. In touched sections merge duplicates
+and order by user importance without rewriting bullets. Keep a true one-off
+flat, not a one-bullet category. Under train headings and in single-platform
+feeds, group by screen or product area, never by app or platform with unrelated
+bold prefixes below it.
 
 ```md
 ## 1.4.0 - YYYY-MM-DD

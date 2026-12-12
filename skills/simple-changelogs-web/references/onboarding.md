@@ -313,6 +313,10 @@ flat but still allows nested outcomes beneath one named feature. Show this
 default in the receipt; ask the grouping choice only on **Customize**, **Change
 something**, or an explicit grouping request.
 
+Ask “Bold exact UI labels once per bullet?” Offer Off (default) or On
+(`--emphasize-ui-terms off|on`). Use the same choice on guidance update;
+leave saved answers intact. Apply separately from guidance disposition.
+
 During every public-history onboarding, ask **Should stable major releases have
 descriptive names? Choose one:**
 
@@ -590,6 +594,7 @@ Repository scope writes visible policy beside the histories. All-projects scope
 also writes a private `preferences.json` containing only:
 
 - `developerChangelog`
+- `emphasizeUiTerms` (optional)
 - `releaseNoteGrouping`
 - `majorReleaseNaming`
 - `signatures`

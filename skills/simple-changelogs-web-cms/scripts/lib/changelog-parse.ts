@@ -476,11 +476,135 @@ const handleTextLine = (
   }
 };
 
+const GROUP_HEADER = /^[-*+]\s+\*\*([^*]+?)\*\*:\s*$/u;
+const TRAILING_MARKS = /[\s.*:!?]+$/u;
+const normalizeHeading = (text: string): string =>
+  text.trim().replace(TRAILING_MARKS, "").toLowerCase();
+
+interface PendingList {
+  afterBullet: boolean;
+  gap: boolean;
+  items: { children: boolean; line: number; text: string }[];
+}
+
+const emptyList = (): PendingList => ({
+  afterBullet: false,
+  gap: false,
+  items: [],
+});
+
+const checkPendingList = (
+  list: PendingList,
+  headings: HeadingLine[],
+  productAreas: boolean,
+  diagnostics: string[]
+): void => {
+  const [first] = list.items;
+  if (!first) {
+    return;
+  }
+  const labels = headings.map(({ text }) => normalizeHeading(text));
+  const group = GROUP_HEADER.exec(first.text)?.[1];
+  if (
+    list.items.length === 1 &&
+    first.children &&
+    group &&
+    labels.includes(normalizeHeading(group))
+  ) {
+    diagnostics.push(
+      `Unreleased line ${first.line}: "${group}" repeats an enclosing heading. Group by screen or product area instead.`
+    );
+  }
+  const flat = list.items.filter(({ children }) => !children).length;
+  if (
+    productAreas &&
+    flat > 5 &&
+    !labels.includes("bug fixes & improvements")
+  ) {
+    diagnostics.push(
+      `Unreleased list at line ${first.line}: ${flat} flat bullets under one heading. Group related changes by product area (limit 5 flat bullets).`
+    );
+  }
+};
+
+const recordPendingLine = (
+  list: PendingList,
+  line: MarkdownLine,
+  number: number,
+  productAreas: boolean,
+  diagnostics: string[]
+): void => {
+  if (!line.text.trim()) {
+    list.gap = list.afterBullet;
+    return;
+  }
+  if (!BULLET_PATTERN.test(line.text)) {
+    list.gap = false;
+    list.afterBullet = line.indent > 0 && list.afterBullet;
+    return;
+  }
+  if (productAreas && list.gap) {
+    diagnostics.push(
+      `Unreleased line ${number}: remove the blank line between bullets.`
+    );
+  }
+  list.gap = false;
+  list.afterBullet = true;
+  const parent = list.items.at(-1);
+  if (line.indent === 0) {
+    list.items.push({ children: false, line: number, text: line.text });
+  } else if (parent) {
+    parent.children = true;
+  }
+};
+
+// Only check pending customer notes. Use the parser's classified lines so
+// examples, signature comments, IDs and historical releases stay untouched.
+const checkPendingGrouping = (
+  lines: MarkdownLine[],
+  productAreas: boolean,
+  diagnostics: string[]
+): void => {
+  let pending = false;
+  const headings: HeadingLine[] = [];
+  let list = emptyList();
+  for (const [index, line] of lines.entries()) {
+    if (line.kind === "comment") {
+      continue;
+    }
+    if (line.kind === "code") {
+      list.gap = false;
+      list.afterBullet = false;
+      continue;
+    }
+    const heading = parseHeading(line.text);
+    if (heading) {
+      checkPendingList(list, headings, productAreas, diagnostics);
+      list = emptyList();
+      while ((headings.at(-1)?.depth ?? 0) >= heading.depth) {
+        headings.pop();
+      }
+      if (heading.depth <= 2) {
+        pending = heading.depth === 2 && UNRELEASED_PATTERN.test(heading.text);
+      } else if (pending) {
+        headings.push(heading);
+      }
+    } else if (pending) {
+      recordPendingLine(list, line, index + 1, productAreas, diagnostics);
+    }
+  }
+  checkPendingList(list, headings, productAreas, diagnostics);
+};
+
 export function parseChangelog(
   markdown: string,
-  sourcePath: string
+  sourcePath: string,
+  customerGrouping?: { productAreas: boolean }
 ): ParsedChangelog {
   const { diagnostics, lines } = classifyMarkdown(markdown);
+  if (customerGrouping) {
+    checkPendingGrouping(lines, customerGrouping.productAreas, diagnostics);
+  }
   const state: ParserState = {
     currentRelease: null,
     diagnostics,

@@ -528,3 +528,92 @@ describe("query CLI on synthetic fixtures", () => {
     expect(both.exitCode).toBe(0);
   });
 });
+
+describe("pending customer grouping", () => {
+  const five = ["- A", "- B", "- C", "- D", "- E"].join("\n");
+  const check = async (pending: string, grouping = "product-areas") => {
+    const repo = await fixtureRepo(`## [Unreleased]\n${pending}\n`);
+    await writeFile(
+      join(repo, ".simple-changelogs.json"),
+      JSON.stringify({ releaseNoteGrouping: grouping })
+    );
+    return runQuery(["check", "--repo", repo]);
+  };
+
+  test("counts flat outcomes per heading, not groups, nested items, code, or history", async () => {
+    const section = [
+      "### App",
+      "#### Summary",
+      five,
+      "- **Catalog**:",
+      "  - A",
+      "  - B",
+      "  - C",
+      "  - D",
+      "  - E",
+      "  - F",
+      "#### Other",
+      five,
+      "~~~",
+      "- F",
+      "",
+      "- G",
+      "~~~",
+      "<!-- - G -->",
+      "### Bug Fixes & Improvements",
+      five,
+      "- F",
+      "## 1.0.0",
+      "### Web",
+      "- **Web**:",
+      "  - **Cart**",
+      "",
+      "  - **Search**",
+      "### Other",
+      five,
+      "- F",
+    ].join("\r\n");
+    expect((await check(section)).exitCode).toBe(0);
+    const tooMany = await check(`### App\n${five}\n- F`);
+    expect(tooMany.exitCode).toBe(1);
+    expect(tooMany.stdout).toContain("6 flat bullets");
+    expect((await check(`${five}\n\n- F`, "flat")).exitCode).toBe(0);
+  });
+
+  test("flags gaps within lists, not between headings", async () => {
+    const gaps = await check(
+      "- **Lists**:\n  - One\n\n  - Two\n\n### Other\n\n- Three\n\n- Four"
+    );
+    expect(gaps.exitCode).toBe(1);
+    expect(gaps.stdout.match(/blank line between bullets/g)).toHaveLength(2);
+  });
+
+  test("flags a sole matching umbrella across train and summary headings even without product-area preferences", async () => {
+    const umbrella =
+      "### Hash App\n#### Summary\n- **HASH APP.**:\n  - **Cart** works\n  - **Lists** open";
+    const repo = await fixtureRepo(`## Unreleased\n${umbrella}`);
+    const report = await runQuery(["check", "--repo", repo, "--json"]);
+    expect(report.exitCode).toBe(1);
+    expect(JSON.parse(report.stdout).files[0].diagnostics[0]).toContain(
+      "screen or product area"
+    );
+    expect((await runQuery(["entries", "--repo", repo])).exitCode).toBe(0);
+    expect(
+      (
+        await check(
+          "### Hash App\n- **Cart**:\n  - Save\n- **Lists**:\n  - Open"
+        )
+      ).exitCode
+    ).toBe(0);
+    expect((await check("### Web\n- **Web**: One short note.")).exitCode).toBe(
+      0
+    );
+    await writeFile(
+      join(repo, "DEVELOPER_CHANGELOG.md"),
+      `## Unreleased\n${umbrella}`
+    );
+    expect(
+      (await runQuery(["check", "--repo", repo, "--log", "developer"])).exitCode
+    ).toBe(0);
+  });
+});

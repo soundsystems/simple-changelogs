@@ -32,7 +32,7 @@ describe("communication reference", () => {
         "Talk to people and other agents as `references/communication.md` says."
       );
       expect(skill).toContain(
-        "When inspection reports `communication.style` as `ultra-simple`, also follow its Ultra-Simple Mode section."
+        "When inspection reports `communication.style` as `ultra-simple`, also follow its Ultra-Simple Mode section unless asked otherwise now."
       );
       expect(skill).toContain(
         "| Talking to people and other agents; Ultra-Simple Mode | `references/communication.md` |"

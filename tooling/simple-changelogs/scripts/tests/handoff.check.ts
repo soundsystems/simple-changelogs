@@ -286,6 +286,121 @@ describe("handoff receipt assembly", () => {
     }
   });
 
+  test("accepting a decision-required receipt retains only the exact approved digest through verification", () => {
+    for (const [requestVersion, supported, expected] of [
+      [3, [1, 2, 3, 4], 4],
+      [2, [1, 2, 3], 3],
+      [1, [1, 2], 2],
+    ] as const) {
+      const shape = {
+        schemaVersion: requestVersion,
+        supportedReceiptVersions: [...supported],
+        ...(requestVersion === 1 ? { releaseSetTrains: undefined } : {}),
+      };
+      const at = (phase: "classify" | "prepare" | "verify", extra = {}) =>
+        JSON.parse(JSON.stringify(request(phase, { ...shape, ...extra })));
+      const classifyRequest = at("classify");
+      const classified = assembleReceipt({
+        findings: findings({
+          decision: {
+            ...decision,
+            resolution: "approval-required",
+            selectedVersion: null,
+            source: "repository-policy",
+          },
+          reason: "Choose version.",
+          reasonCode: "version-direction-required",
+          status: "decision-required",
+        }),
+        now,
+        pathDigests: [],
+        prior: null,
+        providedVersions: [1, 2, 3, 4],
+        request: classifyRequest,
+      });
+      expect(classified.schemaVersion).toBe(expected);
+      expect(classified.observedAt).toBe("2026-10-08T12:00:00Z");
+      expect(valid(classified, classifyRequest)).toEqual([]);
+
+      const prepareRequest = at("prepare", {
+        approvedDecisionDigest: classified.decisionDigest,
+        priorReceiptDigest: digestCanonicalJson(classified),
+      });
+      const paths = [{ digest: "c".repeat(64), path: "CHANGELOG.md" }];
+      const prepared = assembleReceipt({
+        findings: findings({
+          paths: ["CHANGELOG.md"],
+          reconciliationHeadRevision: reconciliation,
+          release,
+          status: "prepared",
+        }),
+        now,
+        pathDigests: paths,
+        prior: classified,
+        providedVersions: [1, 2, 3, 4],
+        request: prepareRequest,
+      });
+      expect(prepared.decisionDigest).toBe(classified.decisionDigest);
+      const declined = (
+        overrides: Record<string, unknown>,
+        req = prepareRequest
+      ) =>
+        assembleReceipt({
+          findings: findings({ release, status: "prepared", ...overrides }),
+          now,
+          pathDigests: paths,
+          prior: classified,
+          providedVersions: [1, 2, 3, 4],
+          request: req,
+        });
+      for (const changed of [
+        declined({ policy: { ...policy, versionOwner: "other" } }),
+        declined({ decision: { ...decision, selectedVersion: "2.0.0" } }),
+        declined({ releaseImpact: "patch" }),
+        declined({}, { ...prepareRequest, priorReceiptDigest: "b".repeat(64) }),
+        declined({}, { ...prepareRequest, inputTargetRevision: finalized }),
+        declined({}, { ...prepareRequest, transactionId: "another" }),
+      ]) {
+        expect(changed.decisionDigest).not.toBe(classified.decisionDigest);
+      }
+      expect(prepared.paths).toEqual(paths);
+      expect(prepared.release).toEqual({
+        date: "2026-10-08",
+        targetContainedUnreleased: "prepared",
+        version: "1.3.0",
+        ...(expected === 4 ? { tag: release.tag } : {}),
+      });
+      expect(valid(prepared, prepareRequest, classified)).toEqual([]);
+
+      const verifyRequest = at("verify", {
+        approvedDecisionDigest: classified.decisionDigest,
+        priorReceiptDigest: digestCanonicalJson(prepared),
+      });
+      // Verify takes the release record and reconciliation head from the
+      // prepared receipt when the findings leave them out.
+      const verified = assembleReceipt({
+        findings: findings({ status: "verified" }),
+        now,
+        pathDigests: [],
+        prior: prepared,
+        providedVersions: [1, 2, 3, 4],
+        request: verifyRequest,
+      });
+      expect(verified.sourceRevision).toBe(finalized);
+      expect(verified.revisionLineage).toEqual({
+        finalizedTargetRevision: finalized,
+        inputTargetRevision: revision,
+        reconciliationHeadRevision: reconciliation,
+      });
+      expect(verified.paths).toEqual([]);
+      expect(
+        (verified.release as { targetContainedUnreleased: string })
+          .targetContainedUnreleased
+      ).toBe("integrated");
+      expect(valid(verified, verifyRequest, prepared)).toEqual([]);
+    }
+  });
+
   test("matches the tooling receipt shape, version line included", () => {
     const line = {
       members: ["mobile", "web"],

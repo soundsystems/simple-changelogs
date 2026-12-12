@@ -199,42 +199,28 @@ copying irrelevant platform detail.
 
 ## Product UI Editorial Selection
 
-Treat canonical customer history and selected product UI as separate editorial
-layers. Keep every qualifying durable outcome in `CHANGELOG.md`, but require
-each item to earn inclusion independently in every compact or in-product
-destination. When structured release data supports it, preserve canonical text
-and store explicit destination eligibility plus surface-scoped copy; do not
-delete history merely to quiet a product surface.
+Keep qualifying outcomes in `CHANGELOG.md`, but require each item to earn
+inclusion per destination. Preserve canonical text; store surface eligibility
+and copy separately. In single-platform, tabbed and in-app feeds, group
+multi-area changes by screen or product area, never app or platform.
 
-Default product UI to material, useful changes that help a returning user
-discover or use a capability, understand a changed workflow, complete
-onboarding, or respond to an important access, payment, privacy, safety, or
-trust outcome. Omit routine fixes, generic performance work, internal or
-administrative changes, release plumbing, minor polish, copy churn, and
-self-explanatory background mechanics.
+Show capabilities, changed workflows, onboarding and material access, payment,
+privacy, safety or trust outcomes. Skip routine fixes, generic performance,
+internals, admin work, minor polish and copy churn.
 
-Keep intentionally quiet or discoverable features out of release-note UI unless
-the current product strategy explicitly calls for an announcement. Examples
-include badges, achievements, rewards, easter eggs, experiments, and softly
-launched capabilities. For an initial-development product, apply an especially
-high bar to baseline repairs and performance claims; canonical history may
-remain broader without turning those items into product news.
+Keep badges, achievements, rewards, easter eggs, experiments and quiet launches
+out unless explicitly announced. Set a high bar for early repairs and speed
+claims. If public disclosure would spoil a discovery or experiment, record it in
+developer history and defer the customer entry until disclosure no longer defeats
+product intent.
 
-When public canonical history would itself spoil an intentionally discoverable
-feature or disclose an experiment too early, preserve the change in developer
-history and defer the customer entry until disclosure no longer defeats the
-product intent. Record that disposition; do not silently lose the history.
-
-A Web, Mobile, store, CMS, package, or internal tab must contain only copy
-selected for that destination. A separate tab or page is an audience boundary,
-not permission to repeat unrelated product behavior.
+Tabs are audience boundaries. Do not leak unrelated changes between them.
 
 ## Canonical Web and Mobile Feeds
 
-When one repository ships web and mobile products, preserve one canonical
-customer history and derive independently scoped feeds from it. Do not maintain
-parallel handwritten Web and Mobile copies when structured release-note data or
-a small deterministic adapter can express the relationship.
+Derive feeds from one history. Shared `CHANGELOG.md` headings like `### Mobile`
+are train boundaries, not group titles. Unwrap them: map each area directly
+to one structured item with its own `title`, bullets and surface selector.
 
 When the repository supports structured release-note data:
 
@@ -300,21 +286,11 @@ read `DEVELOPER_CHANGELOG.md`.
 
 ## Existing-Surface Synchronization
 
-Keep versions, dates, ordering, and grouping aligned with the canonical
-changelog when the destination supports them. Ignore HTML comments while
-rendering so raw attribution metadata remains hidden.
-
-Do not treat every `CHANGELOG.md` entry as automatic copy for every destination.
-A full-history mirror preserves the qualifying customer history, including
-modest durable UI and interaction polish. Compact modals, store notes, emails,
-and announcement-style summaries select material highlights for their audience
-and normally omit minor polish even when the canonical changelog records it.
-
-When a release has no customer-facing outcome, leave customer destinations
-unchanged and state that decision. Do not fill them with developer-only work.
-
-For established generated data, change the source of truth and regenerate the
-mirror. Avoid hand-maintained duplicates that can drift.
+Match canonical versions, dates, order and area groups, not outer train
+wrappers. Hide HTML comments. Preserve all eligible outcomes on full mirrors,
+including durable polish; choose highlights for modals, stores and email.
+If nothing qualifies, leave customer destinations alone and say so. Regenerate
+mirrors from their source.
 
 For a multi-surface release, verify both sides of each selector: representative
 eligible entries appear, and representative web-only, mobile-only, CMS-only,
@@ -525,3 +501,18 @@ For long-form expert archives, also confirm media paths resolve and every
 technical identifier is part of the public contract or needed by the proven
 audience. When an index is present, confirm every anchor resolves to one unique
 section and no empty product-area heading remains.
+
+### Protected Preview defaults
+
+Only for an authorized website Preview What's New surface without overrides:
+auto-open on each protected Home visit, including reload, browser Back and
+return from another route. Close/Escape restores focus and dismisses for that
+visit. Never auto-open inside routes, the archive or Studio. Link **Release
+Notes** in the shared Preview footer to the full archive, not below the CTA.
+Use site tokens and selective semantic emphasis. Keep operator history separate;
+an optional CMS tab needs explicitly reviewer-safe highlights and real access
+control. Test those paths, empty notes (no UI) and signed-out denial. No
+Preview modal, link or archive route in production. Production requires a
+separate opt-in. This default authorizes neither UI changes nor deployment.
+
+For each mobile delivery apply the audience and gap gate in testing-notes.md.
