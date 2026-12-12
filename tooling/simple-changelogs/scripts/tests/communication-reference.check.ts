@@ -21,7 +21,7 @@ const canonical = collapse(
 
 describe("communication reference", () => {
   test("every distribution routes the reference and names the mode's trigger", async () => {
-    expect(distributions).toHaveLength(6);
+    expect(distributions).toHaveLength(7);
     const skills = await Promise.all(
       distributions.map(async (name) =>
         collapse(await readFile(join(SKILLS, name, "SKILL.md"), "utf8"))
@@ -108,8 +108,15 @@ describe("communication reference", () => {
         readFile(join(SKILLS, name, "references", "communication.md"), "utf8")
       )
     );
-    for (const copy of copies) {
-      expect(collapse(copy)).toBe(canonical);
+    for (const [index, copy] of copies.entries()) {
+      if (distributions[index] === "simple-changelogs-shopify") {
+        expect(copy).toContain("Ultra-Simple Mode");
+        expect(copy).toContain("evidence only");
+        expect(copy).not.toContain("scripts/setup.ts");
+        expect(copy).not.toContain("delegated release");
+      } else {
+        expect(collapse(copy)).toBe(canonical);
+      }
       expect(copy.split("\n").length - 1).toBeLessThanOrEqual(100);
     }
   });

@@ -6,15 +6,15 @@ const repositoryRoot = join(import.meta.dir, "../../../..");
 
 const distributions = [
   {
-    guidanceVersion: 27,
+    guidanceVersion: 28,
     name: "simple-changelogs",
   },
   {
-    guidanceVersion: 27,
+    guidanceVersion: 28,
     name: "simple-changelogs-web",
   },
   {
-    guidanceVersion: 27,
+    guidanceVersion: 28,
     name: "simple-changelogs-web-cms",
   },
 ] as const;

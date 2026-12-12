@@ -17,7 +17,7 @@ import { lstat, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { spawnSync } from "bun";
 
-// Every changelog distribution ships the byte-synced setup and handoff helpers.
+// Every history owner ships the byte-synced setup and handoff helpers.
 export const changelogDistributions = new Set([
   "simple-changelogs",
   "simple-changelogs-cms",
@@ -25,6 +25,11 @@ export const changelogDistributions = new Set([
   "simple-changelogs-web",
   "simple-changelogs-web-cms",
   "simple-changelogs-skill-maintainer",
+]);
+export const shopifyCompanion = "simple-changelogs-shopify";
+export const selectableDistributions = new Set([
+  ...changelogDistributions,
+  shopifyCompanion,
 ]);
 export const portableContractDistributions = new Set([
   "simple-changelogs",
@@ -172,8 +177,8 @@ const syncRules = (): SyncRule[] => [
     productVersionDistributions,
     "references/version-decisions.md"
   ),
-  // How every distribution talks to people and other agents, and
-  // Ultra-Simple Mode: one reference, the same in all of them.
+  // The six history owners share setup and handoff guidance. The
+  // evidence-only companion cannot run either command.
   ...copies(
     skillPath(FULL, "references/communication.md"),
     changelogDistributions,

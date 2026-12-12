@@ -12,6 +12,7 @@ an unanswered prompt records nothing and may be asked again later.
 - Guidance 25
 - Guidance 26
 - Guidance 27
+- Guidance 28
 
 ## Guidance 1 to 24
 
@@ -48,3 +49,8 @@ Use `query.ts` for targeted reads, gaps and store length checks, and
 ## Guidance 27
 
 Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only. Review mobile feed gaps by audience and optionally pair iOS and Android versions. Existing settings and published history stay unchanged unless approved.
+
+<!-- simple-changelogs-guidance-update version="28" kinds="maintenance" backfill="not-needed" summary="Optional Shopify skill added. No changes here." -->
+## Guidance 28
+
+No workflow changes.
