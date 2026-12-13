@@ -18,7 +18,7 @@ Requires Git for repository work; bundled TypeScript helpers require Bun 1.3 or
 later, and `scripts/check-fork-sync.sh` requires a POSIX shell. When one is
 missing, report it instead of improvising the helper's work by hand.
 
-Current guidance version: 28
+Current guidance version: 29
 
 Guidance is a distribution-specific behavior checkpoint, not the Simple
 Changelogs family version or installed source revision. Installation reports
@@ -83,7 +83,7 @@ Read only the references needed for the current branch of work:
 | --- | --- |
 | First use, policy state, setup prompts, or raw-markdown signatures | `references/setup.md` |
 | Guidance-version changes and their user-readable effects | `references/guidance-updates.md` |
-| Guided first-use onboarding conversation | `references/onboarding.md` |
+| Guided first-use onboarding or requested reader layout comparison | `references/onboarding.md` |
 | Talking to people and other agents; Ultra-Simple Mode | `references/communication.md` |
 | Reading histories, merges missing an entry, structure and store-note lint | `references/querying.md` |
 | Customer/developer classification, expert public detail, wording, grouping, or hot fixes | `references/entry-classification.md` |

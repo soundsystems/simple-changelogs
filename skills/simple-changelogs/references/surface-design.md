@@ -13,6 +13,7 @@ audience, and platform scope remain owned by
 - Environment boundary
 - Inline emphasis
 - Group titles and categories
+- Layout previews
 - Verification
 - Seed from canonical history
 
@@ -103,6 +104,30 @@ a flat list with no group layer beneath it. When the preference is `flat`,
 render release-level bullets directly while preserving feature-led nested
 outcomes that belong to one named feature.
 
+## Layout previews
+
+For approved reader layouts only (never internal or operator history),
+use the plain-text comparison in `references/onboarding.md` even if images
+are unavailable, declined or fail. For appearance or placement only, an
+optional side-by-side can compare one choice at a time, never both at once
+or technical settings like versioning. Label it **Preview only. Nothing on your site or app has changed.**
+
+Prefer bundled examples or deterministic local rendering. If neither fits and a tool is
+available, offer an illustrative image. Show identical fictional
+notes and wording on both sides. Only public or fictional assets; never send sensitive,
+unpublished or customer data to an image tool. No paid jobs without approval.
+Never require an image. Wait for choice and authorization before changes.
+
+For grouped visuals place one recognizable decorative icon beside each
+named major feature, never per bullet. Use the product's existing icon set
+when available. Hide icons from assistive technology. Use semantic
+headings and one level of supporting bullets. Keep text labels even without
+icons. No invented headings for single changes or minor fixes.
+Simple lists have no icons.
+
+Verify both layouts preserve wording, release order, dates, versions, links,
+deep-link targets, publishing and dismissal behavior. Check screen-reader
+labels, focus, keyboard, narrow screens, large text and both themes below.
 
 ## Verification
 

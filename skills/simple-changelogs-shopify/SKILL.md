@@ -7,7 +7,7 @@ compatibility: Requires Git, Bun 1.3 or later and an already authorized Shopify 
 
 # Simple Changelogs for Shopify Themes
 
-Current guidance version: 28
+Current guidance version: 29
 
 Use one changelog-owning distribution per repository. This distribution
 is a read-only Shopify evidence companion with its own private theme notes,

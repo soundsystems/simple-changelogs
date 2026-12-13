@@ -25,6 +25,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 26
 - Guidance 27
 - Guidance 28
+- Guidance 29
 
 ## Guidance 1
 
@@ -330,5 +331,10 @@ Current requests override saved communication style for this task. Existing sett
 
 <!-- simple-changelogs-guidance-update version="28" kinds="maintenance" backfill="not-needed" summary="Optional Shopify skill added. No changes here." -->
 ## Guidance 28
+
+No workflow changes.
+
+<!-- simple-changelogs-guidance-update version="29" kinds="maintenance" backfill="not-needed" summary="No changes to this workflow." -->
+## Guidance 29
 
 No workflow changes.
