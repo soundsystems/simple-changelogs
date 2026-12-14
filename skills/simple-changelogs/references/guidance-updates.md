@@ -13,6 +13,7 @@ an unanswered prompt records nothing and may be asked again later.
 - Guidance 26
 - Guidance 27
 - Guidance 28
+- Guidance 29
 
 ## Guidance 1 to 24
 
@@ -54,3 +55,8 @@ Current requests override saved communication style for this task. Public notes 
 ## Guidance 28
 
 No workflow changes.
+
+<!-- simple-changelogs-guidance-update version="29" kinds="capability,onboarding" backfill="not-needed" summary="Compare a simple list with updates grouped by feature in Customize. Your current layout stays unchanged." -->
+## Guidance 29
+
+See onboarding and surface design. No backfill.

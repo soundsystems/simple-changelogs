@@ -337,6 +337,13 @@ descriptive title beside the canonical version. Minor releases require no
 title; patches use **Bug Fixes & Improvements** with a flat bullet list and no
 second category layer. Both choices are portable onboarding preferences and
 grant no version, publication, deployment, or store authority.
+
+For an authorized reader-facing page, in-app feed or overlay, **Customize**
+and **Change something** let you compare **Simple list** with **Grouped by
+feature** [using the same four updates](skills/simple-changelogs/references/onboarding.md#release-note-organization-and-major-names).
+Ask for the comparison later, too. Images are optional. Recommended setup
+keeps your existing layout without an extra question.
+
 A sole repo-local distribution is selection evidence. A global installation is
 only availability; it does not override a repo-local distro or explicit
 repository instructions. When selection conflicts, agents stop before writing
@@ -469,7 +476,7 @@ distribution in a mixed repository. A headless site keeps its Web owner.
 The companion does not delegate or accept a Simple Changes release handoff.
 
 ```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.28.0 --skill simple-changelogs-shopify
+bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.29.0 --skill simple-changelogs-shopify
 ```
 
 See [first use](skills/simple-changelogs-shopify/references/onboarding.md)

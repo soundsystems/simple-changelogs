@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.29.0 - 2026-12-13
+
+- **Release note layouts**:
+  - Compare a simple list with updates grouped by feature using the same
+    example. Choose **Customize** or **Change something** to see both.
+  - Keep your current layout or pick a new one without generating an image.
+    Recommended setup skips the question.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-13T18:25:27-06:00" -->
+
 ## 0.28.0 - 2026-12-11
 
 - **Shopify themes**:

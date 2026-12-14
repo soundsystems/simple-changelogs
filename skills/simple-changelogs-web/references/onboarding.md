@@ -1,8 +1,7 @@
 # Conversational Onboarding
 
-Use this flow only when a write-capable changelog request reaches a repository
-without valid policy for the selected distribution. Setup is a checkpoint
-inside the original task, not a separate task.
+Onboard during write-capable work without valid policy. For a requested
+layout change with valid policy, use just the layout comparison below.
 
 ## Contents
 
@@ -305,13 +304,34 @@ or a JSON object per train).
 
 ## Release-note organization and major names
 
-Recommended setup records `releaseNoteGrouping: "product-areas"`. Related
-bullets are grouped under short product areas that users recognize, repeated
-areas are merged across the release, and important areas come first. Do not
-create one-bullet categories merely for symmetry. `flat` keeps release bullets
-flat but still allows nested outcomes beneath one named feature. Show this
-default in the receipt; ask the grouping choice only on **Customize**, **Change
-something**, or an explicit grouping request.
+Show `releaseNoteGrouping` in receipt details (default `product-areas`).
+Keep current rendering unless explicitly changed. Only for an authorized
+reader-facing page, in-app feed or overlay, read `references/surface-design.md`
+and show this once in **Customize**, **Change something** or on request.
+In coordinated setup Simple Changelogs owns this choice; never ask twice.
+Skip read-only work, recommended setup, store-only copy and internal history.
+
+**How should updates look?** Both show the same changes. Choose one:
+
+1. **Keep what you have** (Recommended for existing layouts).
+2. **Simple list**: Just the updates, no icons.
+   - Save a search.
+   - Reopen a saved search.
+   - Share a list.
+   - Copy a list link.
+3. **Grouped by feature**: Short sections with a small icon next to each
+   major feature, like a magnifying glass beside Search.
+   - **Search**
+     - Save a search.
+     - Reopen a saved search.
+   - **Lists**
+     - Share a list.
+     - Copy a list link.
+
+Omit Keep and renumber for new layouts; recommend Grouped by default.
+Keep means no change. Map Simple to `flat` and Grouped to `product-areas`
+for public notes only. A choice alone authorizes no implementation,
+redesign, history rewrite or release. No new setting.
 
 Ask “Bold exact UI labels once per bullet?” Offer Off (default) or On
 (`--emphasize-ui-terms off|on`). Use the same choice on guidance update;

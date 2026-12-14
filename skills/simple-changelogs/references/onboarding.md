@@ -1,8 +1,7 @@
 # Conversational Onboarding
 
-Use this flow only when a write-capable changelog request reaches a repository
-without valid policy for the selected distribution. Setup is a checkpoint
-inside the original task, not a separate task.
+Onboard during write-capable work without valid policy. For a requested
+layout change with valid policy, use just the layout comparison below.
 
 ## Contents
 
@@ -46,16 +45,9 @@ state. Commit-message drafting and other trigger near-misses are also
 read-only. Valid policy suppresses repeat onboarding. Malformed policy is
 reported and preserved.
 
-The inspection result provides policy state, detected distribution and
-evidence, history counts, release-note-named destination candidates, adjacent
-Updates, News, Blog, or Announcements candidates, developer-history evidence,
-separate Web, Mobile, store, CMS, and workspace structure evidence,
-component-library evidence, scan completeness, per-surface applicability,
-global defaults, a recommendation, and unresolved questions. A path name or
-dependency is discovery evidence, not proof that a route is reachable,
-contains release history, or uses that component stack for product UI. Do not
-ask for a choice already established by current instructions, repository
-policy, or trustworthy evidence.
+Use the inspection evidence in the summary below. A path or dependency
+alone proves neither reachability, release content nor component use.
+Skip choices resolved by direction, policy or trustworthy evidence.
 
 Use applicability conservatively: `detected` is candidate evidence to verify;
 `not-detected` requires a complete scan with another recognizable product shape
@@ -66,29 +58,15 @@ from one missing framework, path, or dependency. Explicit direction wins.
 
 ## Question presentation contract
 
-Setup is for the repository owner or product owner, not an implementation
-quiz. Explain every unresolved preference in plain language before asking and
-present it as a numbered, choose-one list. Each option includes:
-
-- a short outcome label, with **Recommended** on the evidence-backed default;
-- what the owner and their users will experience;
-- what setup will save or change; and
-- the important tradeoff or boundary in one sentence.
-
-Ask one question at a time unless two choices are inseparable. Accept either
-the number or the option label. Do not lead with policy field names, enum values,
-framework jargon, or an unexplained yes/no prompt; show the stored value only as
-secondary detail when it helps an expert verify the receipt.
-
-Assume the owner may be configuring changelogs for the first time. Define terms
-when they affect a choice: CMS means the protected staff admin area, archive
-means the complete-history page, and modal means an announcement window shown
-automatically. Distinguish current changes from preferences saved for later.
-
-Use a compact text diagram when a choice changes audience, environment, data
-flow, or write scope. Keep the diagram beside the options it explains and
-label both the shown and suppressed path. Skip diagrams for choices whose
-effect is already obvious from one sentence.
+Assume the owner may be configuring changelogs for the first time.
+Ask one plain-language question at a time unless choices are inseparable.
+Use a numbered, choose-one list. Mark the evidence-backed default
+**Recommended** and accept number or label. Explain each option’s impact,
+tradeoffs and saved changes vs current work before asking.
+Define terms (CMS: protected staff area; archive:
+full history; modal: automatic announcement window); keep setting names
+secondary. For non-obvious audience, environment, data flow or write scope,
+diagram shown and suppressed paths beside the options.
 
 ## Explain before asking
 
@@ -130,14 +108,10 @@ like to set up Simple Changelogs? Choose one:**
 4. **Use recommended setup for this run only**: Apply the choices to the
   current task without writing policy; onboarding appears again next time.
 
-The walkthrough first shows how ordinary edits, release preparation, product
-surface synchronization, historical review, version decisions, delegated
-Simple Changes handoffs, and later skill updates flow from inspection through
-verification. For each topic, explain what the skill does automatically, what
-still requires a decision, and what authority the choice does not grant. Then
-ask the same unresolved owner choices below one at a time. The walkthrough is a
-conversation path, not a new stored policy value; a confirmed walkthrough uses
-the customized setup style in the receipt.
+Walk through edits, releases, surface sync, history, versions, delegated
+Simple Changes handoffs and skill updates from inspection to verification.
+Explain automation, decisions and limits; ask unresolved choices singly.
+Confirm as customized setup, not a new stored style.
 
 The recommended path uses a developer history, hidden agent-and-time audit
 comments, product-area release-note grouping, named stable major releases, and
@@ -340,13 +314,34 @@ or a JSON object per train).
 
 ## Release-note organization and major names
 
-Recommended setup records `releaseNoteGrouping: "product-areas"`. Related
-bullets are grouped under short product areas that users recognize, repeated
-areas are merged across the release, and important areas come first. Do not
-create one-bullet categories merely for symmetry. `flat` keeps release bullets
-flat but still allows nested outcomes beneath one named feature. Show this
-default in the receipt; ask the grouping choice only on **Customize**, **Change
-something**, or an explicit grouping request.
+Show `releaseNoteGrouping` in receipt details (default `product-areas`).
+Keep current rendering unless explicitly changed. Only for an authorized
+reader-facing page, in-app feed or overlay, read `references/surface-design.md`
+and show this once in **Customize**, **Change something** or on request.
+In coordinated setup Simple Changelogs owns this choice; never ask twice.
+Skip read-only work, recommended setup, store-only copy and internal history.
+
+**How should updates look?** Both show the same changes. Choose one:
+
+1. **Keep what you have** (Recommended for existing layouts).
+2. **Simple list**: Just the updates, no icons.
+   - Save a search.
+   - Reopen a saved search.
+   - Share a list.
+   - Copy a list link.
+3. **Grouped by feature**: Short sections with a small icon next to each
+   major feature, like a magnifying glass beside Search.
+   - **Search**
+     - Save a search.
+     - Reopen a saved search.
+   - **Lists**
+     - Share a list.
+     - Copy a list link.
+
+Omit Keep and renumber for new layouts; recommend Grouped by default.
+Keep means no change. Map Simple to `flat` and Grouped to `product-areas`
+for public notes only. A choice alone authorizes no implementation,
+redesign, history rewrite or release. No new setting.
 
 Ask “Bold exact UI labels once per bullet?” Offer Off (default) or On
 (`--emphasize-ui-terms off|on`). Use the same choice on guidance update;
@@ -692,21 +687,9 @@ deterministic automation.
 
 ## Repository-instruction pointer
 
-The distribution checkpoint counts repository instructions among the signals
-that select a distribution, but nothing in onboarding ever writes that signal.
-It has to be added by hand, so a repository that wants the changelog step to be
-reached reliably tends to grow a hand-written block that drifts into restating
-this skill.
-
-Ask this after preference scope, and target the scope already chosen:
-
-- Repository scope offers the repository's own agent-instruction file:
-  `AGENTS.md`, `CLAUDE.md`, or a comparable always-loaded file.
-- All-projects scope offers the user's global agent-instruction file, the same
-  audience as the global preferences above. A solo developer who keeps one
-  instruction file across their projects should be asked once, not once per
-  repository.
-- Run-only scope writes nothing.
+After scope, offer a pointer in an existing always-loaded instruction file
+(`AGENTS.md`, `CLAUDE.md` or equivalent): repository for project scope,
+global for all projects. Run-only writes nothing.
 
 Ask **Should setup add the short changelog pointer to `[exact file]`? Choose
 one:**
@@ -718,23 +701,13 @@ one:**
 Name the exact file in the question and receipt. When the chosen scope has no
 such file, say so and move on rather than creating one.
 
-Never write to an agent-instruction file without explicit confirmation. That
-file governs agent behavior generally, so it is the user's to change even when
-the edit is small. Treat the global file as the higher-consequence choice: it
-applies to every repository on that machine, including repositories this skill
-does not serve.
+Never write to an agent-instruction file without explicit confirmation.
+Global changes affect every project: name no distribution, repository, path
+or route. Defer to each repository's own changelog skill.
 
-A global pointer must therefore stay distribution-neutral. It states that a
-repository's own changelog skill owns the decision, and names no distribution,
-path, route, or repository (the same constraint the global preferences carry).
-Naming one distribution there would be wrong in any repository that uses a
-different one or a local fork.
-
-Write a pointer, never a copy. Include only when the changelog decision is due,
-the requirement to state the outcome even when no entry is needed, and which
-skill owns the decision. Classification, exclusions, and wording belong in this
-skill; duplicating them creates a second copy that drifts independently and is
-read more often than the original. Detect an existing pointer and update it in
+Write a pointer, never a copy. State when to decide, require reporting even
+no-entry outcomes and identify the owning skill. Leave classification,
+exclusions and wording there. Detect an existing pointer and update it in
 place rather than appending a second one.
 
 ## Final history question
