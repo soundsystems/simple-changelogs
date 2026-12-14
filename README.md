@@ -476,7 +476,7 @@ distribution in a mixed repository. A headless site keeps its Web owner.
 The companion does not delegate or accept a Simple Changes release handoff.
 
 ```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.29.0 --skill simple-changelogs-shopify
+bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.29.1 --skill simple-changelogs-shopify
 ```
 
 See [first use](skills/simple-changelogs-shopify/references/onboarding.md)

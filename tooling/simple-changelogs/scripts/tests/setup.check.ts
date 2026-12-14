@@ -2652,6 +2652,104 @@ describe("post-onboarding update paths", () => {
     expect(inspection.status).toBe("already-configured");
   });
 
+  test.each(["audit", "guidance"] as const)(
+    "configured %s records refuse run-only and still allow a repository save",
+    async (kind) => {
+      const { config, repo } = await fixture();
+      const policyPath = join(repo, ".simple-changelogs.json");
+      await writeJson(policyPath, {
+        developerChangelog: "required",
+        distribution: "web",
+        guidance: {
+          backfillStatus: kind === "audit" ? "partial" : "completed",
+          version: kind === "audit" ? 29 : 28,
+        },
+        newReleaseNoteSurfaces: "allow",
+        schemaVersion: 1,
+        signatures: "agent-and-timestamp",
+      });
+      const before = await readFile(policyPath, "utf8");
+      const request = {
+        ...(kind === "audit"
+          ? { auditVerified: true, backfillStatus: "completed" as const }
+          : { guidanceBackfill: "not-applicable" as const }),
+        configDirectory: config,
+        confirm: true,
+        distribution: "web" as const,
+        repo,
+      };
+      const preview = await applySetup({ ...request, scope: "run-only" });
+      expect(preview.status).toBe("blocked");
+      expect(preview.errors.join(" ")).toContain("run-only cannot");
+      expect(preview.writes).toEqual([]);
+      expect(await readFile(policyPath, "utf8")).toBe(before);
+      expect(await readdir(config)).toEqual([]);
+
+      const saved = await applySetup({ ...request, scope: "repository" });
+      expect(saved.status).toBe("configured");
+      expect(saved.writes).toHaveLength(1);
+      expect((await readJson(policyPath)).guidance).toEqual({
+        backfillStatus: kind === "audit" ? "completed" : "not-applicable",
+        version: 29,
+      });
+    }
+  );
+
+  test("configured layout choices write only when explicitly saved", async () => {
+    const { config, repo } = await fixture();
+    const policyPath = join(repo, ".simple-changelogs.json");
+    await writeJson(policyPath, {
+      developerChangelog: "required",
+      distribution: "full",
+      guidance: { backfillStatus: "completed", version: 20 },
+      mobileReleaseNotePlacement: "mobile-only",
+      newReleaseNoteSurfaceComponents: "project-components",
+      newReleaseNoteSurfaces: "allow",
+      schemaVersion: 1,
+      signatures: "agent-and-timestamp",
+    });
+    const before = await readFile(policyPath, "utf8");
+    const repoNames = await readdir(repo);
+    const configNames = await readdir(config);
+    const preview = async (grouping: "flat" | "product-areas") => {
+      const result = await applySetup({
+        configDirectory: config,
+        confirm: true,
+        distribution: "full",
+        releaseNoteGrouping: grouping,
+        repo,
+        scope: "run-only",
+        setupStyle: "customized",
+      });
+      expect(result.status).toBe("run-only");
+      expect(result.selection.releaseNoteGrouping).toBe(grouping);
+      expect(result.selection.scope).toBe("run-only");
+      expect(result.ownerWriteReceipt?.written).not.toBe(true);
+      expect(result.writes).toEqual([]);
+      expect(await readFile(policyPath, "utf8")).toBe(before);
+      expect(await readdir(repo)).toEqual(repoNames);
+      expect(await readdir(config)).toEqual(configNames);
+    };
+    await preview("flat");
+    await preview("product-areas");
+
+    const saved = await applySetup({
+      configDirectory: config,
+      confirm: true,
+      distribution: "full",
+      releaseNoteGrouping: "product-areas",
+      repo,
+      scope: "repository",
+      setupStyle: "customized",
+    });
+    expect(saved.status).toBe("configured");
+    expect(saved.ownerWriteReceipt?.written).toBe(true);
+    expect(await readJson(policyPath)).toEqual({
+      ...JSON.parse(before),
+      releaseNoteGrouping: "product-areas",
+    });
+  });
+
   test("identical contextual preferences re-run reports already-configured without confirmation or rewrite", async () => {
     const { config, repo } = await fixture();
     await applySetup(recommendedOptions(repo, config));
