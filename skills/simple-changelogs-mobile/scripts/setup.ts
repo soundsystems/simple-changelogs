@@ -5114,6 +5114,11 @@ const completePartialAudit = async (
   if (currentStatus !== "partial") {
     return null;
   }
+  if (options.scope === "run-only") {
+    return blockResult(inspect, [
+      "Completing a stored audit requires repository scope; run-only cannot save audit state.",
+    ]);
+  }
   if (!options.auditVerified) {
     return blockResult(inspect, [
       "A partial released-history audit can become completed only with --audit-verified.",
@@ -5186,6 +5191,9 @@ const guidanceDispositionError = (
   const notice = inspect.guidanceUpdate;
   if (!notice) {
     return "No unacknowledged guidance update is available for this repository.";
+  }
+  if (options.scope === "run-only") {
+    return "Recording a guidance update requires repository scope; run-only cannot acknowledge guidance.";
   }
   if (!options.confirm) {
     return "Confirmation is required before recording a guidance-update disposition.";
@@ -5441,6 +5449,12 @@ const updateContextualPreferences = async (
   ) {
     return null;
   }
+  if (options.scope === "run-only") {
+    return {
+      ...runOnlyResult(inspect, { ...selection, scope: "run-only" }),
+      onboardingRequired: false,
+    };
+  }
   const current = record.value;
   const { path } = record;
   if (
@@ -5584,7 +5598,7 @@ const selectionErrors = (
 
 const runOnlyResult = (
   inspect: SetupResult,
-  selection: CompleteSelection
+  selection: Selection
 ): SetupResult => ({
   ...inspect,
   command: "apply",

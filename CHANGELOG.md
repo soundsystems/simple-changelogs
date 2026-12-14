@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.29.1 - 2026-12-13
+
+- Try a different release-note layout for one run without changing the
+  saved layout. Use **Save for this repository** to keep the new choice.
+<!-- simple-changelogs-signature agent="Codex" at="2026-12-14T03:27:00Z" -->
+
 ## 0.29.0 - 2026-12-13
 
 - **Release note layouts**:
