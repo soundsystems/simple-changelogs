@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.29.0 - 2026-12-13
+
+- Add the layout comparison to Full, Web, Web+CMS and Mobile for authorized
+  reader pages, feeds and overlays. Reuse `flat` and `product-areas` without
+  changing policy, publication, dismissals or historical content.
+- Advance all seven distributions to guidance 29. Verify the fictional notes,
+  optional preview boundaries, run-only choices and unchanged saved layouts.
+  CMS-only, Skill Maintainer and the Shopify companion keep their workflows.
+<!-- simple-changelogs-signature agent="GPT-6.3 Astra high" at="2026-12-13T18:25:27-06:00" -->
+
 ## 0.28.0 - 2026-12-11
 
 - Add the Shopify theme companion alongside the six existing release
