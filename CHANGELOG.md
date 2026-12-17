@@ -5,7 +5,7 @@
 - Generate release notes for the languages your project supports without
   maintaining separate release histories. Keep completed translations and
   see exactly what needs an update before shipping.
-<!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:58:00Z" -->
+<!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:54:46Z" -->
 
 ## 0.29.1 - 2026-12-13
 

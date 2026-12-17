@@ -6,7 +6,7 @@
   distributions. Track source fingerprints separately from Markdown note IDs,
   validate enrolled Markdown and CMS through their existing checks, and keep
   Shopify rendering restricted to private verified evidence notes.
-<!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:58:00Z" -->
+<!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:54:46Z" -->
 
 ## 0.29.1 - 2026-12-13
 
