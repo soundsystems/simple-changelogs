@@ -333,7 +333,10 @@ test("unchanged CMS list text keeps its translations when reordered", async () =
       )
     )
   );
-  history.entries[0]?.changes.reverse();
+  history.entries.reverse();
+  for (const entry of history.entries) {
+    entry.changes.reverse();
+  }
   await writeJson(historyPath, history);
   expect(run(distro, "localize.ts", "check", root).exitCode).toBe(0);
   const rendered = JSON.parse(

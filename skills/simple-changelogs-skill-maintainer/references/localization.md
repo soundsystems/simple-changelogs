@@ -27,8 +27,9 @@ Full, Mobile, Web and Skill Maintainer use `markdown` for the reader-facing
 history; Web+CMS can additionally use `cms`. CMS-only uses `cms` for its
 operator JSON, with `after` pointing to a CMS entry ID, not a version. Shopify
 uses `shopify` only for an authorized, saved `verified-live` evidence report.
-Its localized merchant draft stays private, does not own root history, and
-does not grant Shopify access. Set distinct source IDs for distinct histories.
+Use private scratch files for that advisory output. Do not commit the receipt
+or start another durable history. Web remains the storefront owner. This
+grants no Shopify access. Set distinct source IDs for distinct histories.
 
 `after` excludes that exact canonical release and earlier from translation
 coverage, not from output. Omit it only for a new history or approved backfill.
