@@ -20,6 +20,8 @@ the helper's work by hand.
 
 Current guidance version: 29
 
+For multilingual releases, follow [localized release notes](references/localization.md).
+
 Guidance is a distribution-specific behavior checkpoint, not the Simple
 Changelogs family version or installed source revision. Installation reports
 name this distribution, its guidance, and the Git ref or commit when known.

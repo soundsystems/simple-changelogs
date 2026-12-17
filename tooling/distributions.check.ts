@@ -50,6 +50,16 @@ const toolingRoot = join(repositoryRoot, "tooling");
 // 334,759, CMS-only 276,110.
 const MAX_GUIDANCE_BYTES = 224 * 1024;
 const MAX_SUPPORT_BYTES = 384 * 1024;
+// Localization is opt-in and ships the same runtime to every owner. Its
+// isolated budgets preserve the established caps for all other files.
+const LOCALIZATION_REFERENCE = "references/localization.md";
+const LOCALIZATION_SCRIPTS = new Set([
+  "scripts/localize.ts",
+  "scripts/lib/locale-policy.ts",
+  "scripts/lib/localization.ts",
+]);
+const MAX_LOCALIZATION_GUIDANCE = 3 * 1024;
+const MAX_LOCALIZATION_SUPPORT = 20 * 1024;
 // Claude Code keeps only the first 5,000 tokens of a loaded skill after
 // compaction, so every SKILL.md stays at or under about 5,000 tokens: 17,500
 // bytes at 3.5 bytes per token. The router and invariants come first;
@@ -236,11 +246,30 @@ for (const {
     }
   }
   const guidanceBytes = entries
-    .filter((entry) => entry.path.endsWith(".md"))
+    .filter(
+      (entry) =>
+        entry.path.endsWith(".md") && entry.path !== LOCALIZATION_REFERENCE
+    )
     .reduce((sum, entry) => sum + entry.bytes, 0);
   const supportBytes = entries
-    .filter((entry) => !entry.path.endsWith(".md"))
+    .filter(
+      (entry) =>
+        !(entry.path.endsWith(".md") || LOCALIZATION_SCRIPTS.has(entry.path))
+    )
     .reduce((sum, entry) => sum + entry.bytes, 0);
+  const localeGuidance =
+    entries.find(({ path }) => path === LOCALIZATION_REFERENCE)?.bytes ?? 0;
+  const localeSupport = entries
+    .filter(({ path }) => LOCALIZATION_SCRIPTS.has(path))
+    .reduce((sum, entry) => sum + entry.bytes, 0);
+  if (
+    localeGuidance > MAX_LOCALIZATION_GUIDANCE ||
+    localeSupport > MAX_LOCALIZATION_SUPPORT
+  ) {
+    failures.push(
+      `skills/${directoryName} localization exceeds its separate package budget`
+    );
+  }
   const skillBytes =
     entries.find((entry) => entry.path === "SKILL.md")?.bytes ?? 0;
   if (skillBytes > MAX_SKILL_BYTES) {

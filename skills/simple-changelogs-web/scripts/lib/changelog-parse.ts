@@ -20,6 +20,7 @@ export interface ChangelogEntry {
   // Enclosing ### (and deeper) headings, outermost first.
   sections: string[];
   signature: ChangelogSignature | null;
+  stableId?: string;
   text: string;
   title: string;
 }
@@ -57,6 +58,8 @@ const COMMENT_START_PATTERN = /^\s*<!--/;
 const BLOCK_BREAK_PATTERN =
   /^\s*(?:$|#{1,6}\s|[-*+]\s|\d+[.)]\s|`{3}|~{3}|<!--)/;
 const INLINE_PATTERN = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<!--.*?-->|<!--/g;
+const STABLE_ID_PATTERN =
+  /^<!--\s*simple-changelogs-id:\s*([a-z0-9]+(?:[-_][a-z0-9]+)*)\s*-->$/u;
 const SIGNATURE_COMMENT_PATTERN =
   /^<!--\s*(?:simple-changelogs-signature|Agent:)/;
 const HEADING_PATTERN = /^(#{1,6})\s+(.*?)\s*$/;
@@ -268,6 +271,7 @@ interface ParserState {
   pendingIndent: number;
   pendingInteriorSignature: ChangelogSignature | null;
   pendingLines: string[] | null;
+  pendingStableId: string | undefined;
   releaseOccurrences: Map<string, number>;
   releases: ChangelogRelease[];
   sections: HeadingLine[];
@@ -314,6 +318,9 @@ const flushPendingItem = (state: ParserState): void => {
     section: sections.at(-1) ?? null,
     sections,
     signature: state.pendingInteriorSignature,
+    ...(state.pendingStableId === undefined
+      ? {}
+      : { stableId: state.pendingStableId }),
     text,
     title: entryTitle(state.pendingFirst),
   };
@@ -395,7 +402,24 @@ const handleBulletLine = (state: ParserState, line: MarkdownLine): void => {
     return;
   }
   flushPendingItem(state);
-  state.pendingLines = [stripSignatures(line.raw)];
+  state.pendingStableId = undefined;
+  const text = line.raw.replace(INLINE_PATTERN, (token, run) => {
+    if (run) {
+      return token;
+    }
+    const id = STABLE_ID_PATTERN.exec(token)?.[1];
+    if (id === undefined) {
+      return token;
+    }
+    if (state.pendingStableId !== undefined) {
+      state.diagnostics.push(
+        `More than one stable note ID on "${line.text.trim()}".`
+      );
+    }
+    state.pendingStableId = id;
+    return "";
+  });
+  state.pendingLines = [stripSignatures(text)];
   state.pendingFirst = line.text;
   state.pendingIndent = line.indent;
   state.lazy = true;
@@ -615,6 +639,7 @@ export function parseChangelog(
     pendingIndent: -1,
     pendingInteriorSignature: null,
     pendingLines: null,
+    pendingStableId: undefined,
     releaseOccurrences: new Map(),
     releases: [],
     sections: [],
