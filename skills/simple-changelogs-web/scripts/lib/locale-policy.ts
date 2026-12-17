@@ -128,7 +128,9 @@ function parseSource(value: unknown, sourceLocale: string): Source {
   const last = value.path.split("/").at(-1)?.toLowerCase();
   if (
     (value.format === "markdown" &&
-      (!last?.endsWith(".md") || last.includes("developer"))) ||
+      (!last?.endsWith(".md") ||
+        last.includes("developer") ||
+        value.after === "Unreleased")) ||
     (value.format !== "markdown" && !last?.endsWith(".json")) ||
     (value.format === "shopify" && value.after !== undefined)
   ) {

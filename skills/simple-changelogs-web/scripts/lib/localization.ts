@@ -9,6 +9,7 @@ import {
   readLedger,
   readPolicy,
   type Source,
+  sourceHash,
 } from "./locale-policy.ts";
 
 type Distribution =
@@ -104,6 +105,16 @@ function loadShopify(raw: string): Release[] {
   ];
 }
 
+function cmsList(id: string, field: string, strings: string[]) {
+  const occurrences = new Map<string, number>();
+  return strings.map((text) => {
+    const key = sourceHash({ id, text });
+    const repeat = (occurrences.get(key) ?? 0) + 1;
+    occurrences.set(key, repeat);
+    return { field, id: `${id}:${field}:${key}:${repeat}`, text };
+  });
+}
+
 async function loadCms(
   raw: string,
   distribution: Distribution
@@ -137,25 +148,24 @@ async function loadCms(
     entries: [
       { field: "title", id: `${record.id}:title`, text: record.title },
       { field: "summary", id: `${record.id}:summary`, text: record.summary },
-      ...record.changes.map((text, index) => ({
-        field: "change",
-        id: `${record.id}:change:${index + 1}`,
-        text,
-      })),
-      ...(record.highlights ?? []).map((text, index) => ({
-        field: "highlight",
-        id: `${record.id}:highlight:${index + 1}`,
-        text,
-      })),
+      ...cmsList(record.id, "change", record.changes),
+      ...cmsList(record.id, "highlight", record.highlights ?? []),
     ],
     id: record.id,
     version: record.version,
   }));
 }
 
-async function loadMarkdown(raw: string, source: Source): Promise<Release[]> {
+const REFERENCE_LINK = /^ {0,3}\[[^\]\n]+\]:[ \t]+\S/u;
+
+async function loadMarkdown(raw: string, source: Source) {
   const parser = "changelog-parse.ts";
-  const { parseChangelog } = (await import(join(import.meta.dir, parser))) as {
+  const { classifyMarkdown, parseChangelog } = (await import(
+    join(import.meta.dir, parser)
+  )) as {
+    classifyMarkdown: (markdown: string) => {
+      lines: Array<{ kind: string; raw: string }>;
+    };
     parseChangelog: (
       markdown: string,
       path: string
@@ -180,7 +190,7 @@ async function loadMarkdown(raw: string, source: Source): Promise<Release[]> {
       ].join("; ")}`
     );
   }
-  return parsed.releases.map((release) => ({
+  const releases: Release[] = parsed.releases.map((release) => ({
     date: release.date,
     entries: release.entries.map((entry) => ({
       id: entry.stableId ?? null,
@@ -193,6 +203,12 @@ async function loadMarkdown(raw: string, source: Source): Promise<Release[]> {
       : (release.version ?? release.heading),
     version: release.version ?? undefined,
   }));
+  const links = classifyMarkdown(raw)
+    .lines.filter(
+      ({ kind, raw: line }) => kind === "text" && REFERENCE_LINK.test(line)
+    )
+    .map(({ raw: line }) => line);
+  return { links, releases };
 }
 
 const loadHistory = async (
@@ -203,9 +219,9 @@ const loadHistory = async (
   const raw = await readDocument(root, source.path);
   switch (source.format) {
     case "cms":
-      return loadCms(raw, distribution);
+      return { links: [], releases: await loadCms(raw, distribution) };
     case "shopify":
-      return loadShopify(raw);
+      return { links: [], releases: loadShopify(raw) };
     default:
       return loadMarkdown(raw, source);
   }
@@ -229,7 +245,8 @@ export function renderLocalizedMarkdown(
     Release & {
       entries: Array<Release["entries"][number] & { fallback: boolean }>;
     }
-  >
+  >,
+  links: string[] = []
 ): string {
   const parts: string[] = [];
   for (const release of releases) {
@@ -253,7 +270,7 @@ export function renderLocalizedMarkdown(
       previous = sections;
     }
   }
-  return parts.join("\n\n");
+  return [...parts, ...links].join("\n\n");
 }
 
 export async function localize(
@@ -283,10 +300,10 @@ export async function localize(
     if (!source?.locales.includes(request.locale)) {
       throw new Error("The requested source and locale are not configured");
     }
-    const history = await loadHistory(root, source, distribution);
+    const { releases, links } = await loadHistory(root, source, distribution);
     const ledger = await readLedger(root, source, request.locale);
     const { problems, view, work } = buildView(
-      history,
+      releases,
       source,
       request.locale,
       ledger,
@@ -301,6 +318,7 @@ export async function localize(
       audience: AUDIENCE[source.format],
       enabled: true as const,
       format: source.format,
+      links,
       locale: request.locale,
       ok: true as const,
       releases: view,
@@ -310,12 +328,12 @@ export async function localize(
   }
   const groups = await Promise.all(
     supported.map(async (source) => {
-      const history = await loadHistory(root, source, distribution);
+      const { releases } = await loadHistory(root, source, distribution);
       const views = await Promise.all(
         source.locales.map(async (locale) => {
           const ledger = await readLedger(root, source, locale);
           return buildView(
-            history,
+            releases,
             source,
             locale,
             ledger,

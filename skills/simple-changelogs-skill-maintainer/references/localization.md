@@ -36,7 +36,8 @@ On each newly covered top-level Markdown bullet, add one unique, persistent
 first-line marker: `<!-- simple-changelogs-id: catalog-filters -->`. Keep that
 ID across text edits and promotion out of Unreleased. Do not add markers to
 closed releases unless historical backfill was approved. CMS uses its
-canonical entry ID plus field/position; Shopify uses receipt commit/position.
+canonical entry ID plus field, and fingerprints list items so reordering
+does not require retranslating them. Shopify uses receipt commit/position.
 
 Run `bun scripts/localize.ts plan REPO` during ordinary authoring and release
 preparation. Translate only listed missing/stale items; no service call is

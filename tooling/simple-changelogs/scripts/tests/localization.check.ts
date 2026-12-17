@@ -10,7 +10,8 @@ const skills = resolve(import.meta.dir, "../../../../skills");
 const sha = "a".repeat(40);
 const head =
   "## Unreleased\n\n- Catalog filters. <!-- simple-changelogs-id: filters -->\n";
-const old = "## 1.0.0 - 2026-01-01\n\n- Earlier English note.\n";
+const old =
+  "## [1.0.0] - 2026-01-01\n\n- Earlier English note.\n\n[1.0.0]: https://example.test/releases/1.0.0\n";
 const release = `# Changelog\n\n${head}\n${old}`;
 const writeJson = (path: string, value: unknown) =>
   writeFile(path, JSON.stringify(value));
@@ -158,8 +159,11 @@ for (const distro of selectableDistributions) {
         root
       );
       expect(markdown.exitCode).toBe(0);
-      expect(markdown.stdout.toString()).toContain("## 1.0.0 - 2026-01-01");
+      expect(markdown.stdout.toString()).toContain("## [1.0.0] - 2026-01-01");
       expect(markdown.stdout.toString()).not.toContain("simple-changelogs-id:");
+      expect(markdown.stdout.toString()).toContain(
+        "[1.0.0]: https://example.test/releases/1.0.0"
+      );
     }
     if (result.releases[1]) {
       expect(result.releases[1].entries[0]).toMatchObject({
@@ -285,4 +289,59 @@ test("duplicate IDs and escaping policy paths refuse rather than guessing", asyn
   const duplicate = run(distro, "localize.ts", "check", root);
   expect(duplicate.exitCode).toBe(2);
   expect(duplicate.stderr.toString()).toContain("Duplicate stable note ID");
+});
+
+test("unchanged CMS list text keeps its translations when reordered", async () => {
+  const distro = "simple-changelogs-web-cms";
+  const root = await mkdtemp(join(tmpdir(), "sc-cms-locales-order-"));
+  await policy(root, "cms", "CMS_CHANGELOG.json");
+  const history = {
+    entries: [
+      {
+        changes: ["First change.", "Second change."],
+        date: "2026-12-17",
+        id: "access",
+        kind: "release",
+        summary: "Easier access",
+        title: "Access",
+      },
+    ],
+    schemaVersion: 1,
+    title: "Operator updates",
+  };
+  const historyPath = join(root, "CMS_CHANGELOG.json");
+  await writeJson(historyPath, history);
+  const plan = JSON.parse(
+    run(distro, "localize.ts", "plan", root).stdout.toString()
+  ) as {
+    work: { id: string; locale: string; sourceHash: string; text: string }[];
+  };
+  await Promise.all(
+    ["es", "fr-CA"].map((locale) =>
+      ledger(
+        root,
+        "notes",
+        locale,
+        Object.fromEntries(
+          plan.work
+            .filter((entry) => entry.locale === locale)
+            .map(({ id, sourceHash, text }) => [
+              id,
+              { by: "human", sourceHash, text: `Translated ${text}` },
+            ])
+        )
+      )
+    )
+  );
+  history.entries[0]?.changes.reverse();
+  await writeJson(historyPath, history);
+  expect(run(distro, "localize.ts", "check", root).exitCode).toBe(0);
+  const rendered = JSON.parse(
+    run(distro, "localize.ts", "render", "notes", "es", root).stdout.toString()
+  );
+  expect(
+    rendered.releases[0].entries
+      .slice(2)
+      .map((item: { text: string }) => item.text)
+  ).toEqual(["Translated Second change.", "Translated First change."]);
 });

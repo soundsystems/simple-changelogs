@@ -26,7 +26,7 @@ try {
       if (result.format !== "markdown" || !result.releases) {
         throw new Error("render-markdown is only for Markdown history");
       }
-      console.log(renderLocalizedMarkdown(result.releases));
+      console.log(renderLocalizedMarkdown(result.releases, result.links));
     } else {
       console.log(JSON.stringify(result, null, 2));
     }
