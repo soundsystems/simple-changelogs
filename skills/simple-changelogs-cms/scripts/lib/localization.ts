@@ -177,6 +177,37 @@ interface CanonicalMarkdown {
   }>;
 }
 
+const TRAILING_BACKSLASHES = /\\+$/u;
+
+function referenceTitleEnd(
+  lines: CanonicalLine[],
+  titleLine: number,
+  titleStart: string | undefined
+): number | undefined {
+  const opener = titleStart?.match(REFERENCE_TITLE)?.[1];
+  if (opener && lines[titleLine]?.kind === "text") {
+    const closer = opener === "(" ? ")" : opener;
+    for (let index = titleLine; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!(line?.kind === "text" && line.text.trim())) {
+        break;
+      }
+      const text =
+        index === titleLine ? (titleStart ?? "").trim() : line.text.trimEnd();
+      const backslashes =
+        text.slice(0, -1).match(TRAILING_BACKSLASHES)?.[0].length ?? 0;
+      if (
+        (index !== titleLine || text.length > 1) &&
+        text.endsWith(closer) &&
+        backslashes % 2 === 0
+      ) {
+        return index;
+      }
+    }
+  }
+  return undefined;
+}
+
 function referenceBlockEnd(lines: CanonicalLine[], start: number): number {
   const first = lines[start];
   const reference = first?.text.match(REFERENCE_LINK);
@@ -199,28 +230,7 @@ function referenceBlockEnd(lines: CanonicalLine[], start: number): number {
   const inlineTitle = destination?.match(REFERENCE_INLINE_TITLE)?.[1];
   const titleLine = inlineTitle ? end : end + 1;
   const titleStart = inlineTitle ?? lines[titleLine]?.text;
-  const opener = titleStart?.match(REFERENCE_TITLE)?.[1];
-  if (opener && lines[titleLine]?.kind === "text") {
-    const closer = opener === "(" ? ")" : opener;
-    for (let index = titleLine; index < lines.length; index += 1) {
-      const line = lines[index];
-      if (!(line?.kind === "text" && line.text.trim())) {
-        break;
-      }
-      const text =
-        index === titleLine ? (titleStart ?? "").trim() : line.text.trimEnd();
-      const backslashes = text.slice(0, -1).match(/\\+$/u)?.[0].length ?? 0;
-      if (
-        (index !== titleLine || text.length > 1) &&
-        text.endsWith(closer) &&
-        backslashes % 2 === 0
-      ) {
-        end = index;
-        break;
-      }
-    }
-  }
-  return end;
+  return referenceTitleEnd(lines, titleLine, titleStart) ?? end;
 }
 
 function referencesIn(lines: CanonicalLine[]) {

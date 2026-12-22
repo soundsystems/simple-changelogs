@@ -59,7 +59,10 @@ const LOCALIZATION_SCRIPTS = new Set([
   "scripts/lib/localization.ts",
 ]);
 const MAX_LOCALIZATION_GUIDANCE = 3 * 1024;
-const MAX_LOCALIZATION_SUPPORT = 20 * 1024;
+// Optional CLI code only. The shared canonical Markdown fidelity checks bring
+// each distribution's localization support to 28,939 bytes; always-loaded
+// guidance and the ordinary runtime retain their original independent limits.
+const MAX_LOCALIZATION_SUPPORT = 29 * 1024;
 // Claude Code keeps only the first 5,000 tokens of a loaded skill after
 // compaction, so every SKILL.md stays at or under about 5,000 tokens: 17,500
 // bytes at 3.5 bytes per token. The router and invariants come first;
