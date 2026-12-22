@@ -59,11 +59,20 @@ stable ID in `.simple-changelogs-locales/SOURCE/LOCALE.json`:
 }
 ```
 
+Markdown localization needs Bun 1.3.13 or later. Keep the selected note's
+list structure and canonical link destinations and titles; translate visible
+link labels without changing what they open. An invalid translation is not
+released even if its source hash is current.
+
 Run `bun scripts/localize.ts check REPO` before release, and
 `bun scripts/localize.ts render SOURCE LOCALE REPO` to generate structured
 notes for approved destinations; Markdown owners also have `render-markdown`
 with the same arguments. Render refuses missing or stale required
-copy and marks source-language fallback for uncovered older notes. Keep
+copy and marks source-language fallback for uncovered older notes. Markdown
+output preserves accepted canonical release prose and full reference link
+blocks, including continuations. In structured Markdown output, each release
+has a `canonicalBlocks` array with canonical text and its `beforeEntry` position;
+the `markdown` field contains the complete localized document. Keep
 release dates, versions, order, destinations, and access rules canonical.
 CMS output stays operator-only. Store submissions still use their own
 localized fields, approval, and character limits.

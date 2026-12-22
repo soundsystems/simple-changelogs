@@ -20,6 +20,7 @@ export interface ChangelogEntry {
   // Enclosing ### (and deeper) headings, outermost first.
   sections: string[];
   signature: ChangelogSignature | null;
+  sourceLines?: number[];
   stableId?: string;
   text: string;
   title: string;
@@ -30,6 +31,7 @@ export interface ChangelogRelease {
   entries: ChangelogEntry[];
   heading: string;
   occurrence: number;
+  sourceLine?: number;
   unreleased: boolean;
   version: string | null;
 }
@@ -263,14 +265,17 @@ const parseHeading = (text: string): HeadingLine | null => {
 interface ParserState {
   currentRelease: ChangelogRelease | null;
   diagnostics: string[];
+  includeSourceLines: boolean;
   // The previous line was entry text, so unindented prose would be lazy.
   lazy: boolean;
   legacySignatureCount: number;
+  lineIndex: number;
   malformedSignatures: string[];
   pendingFirst: string;
   pendingIndent: number;
   pendingInteriorSignature: ChangelogSignature | null;
   pendingLines: string[] | null;
+  pendingSourceLines: number[];
   pendingStableId: string | undefined;
   releaseOccurrences: Map<string, number>;
   releases: ChangelogRelease[];
@@ -298,7 +303,8 @@ const stripSignatures = (raw: string): string =>
   );
 
 const flushPendingItem = (state: ParserState): void => {
-  const { pendingLines } = state;
+  const { pendingLines, pendingSourceLines } = state;
+  state.pendingSourceLines = [];
   state.pendingLines = null;
   state.pendingIndent = -1;
   if (pendingLines === null) {
@@ -321,6 +327,7 @@ const flushPendingItem = (state: ParserState): void => {
     ...(state.pendingStableId === undefined
       ? {}
       : { stableId: state.pendingStableId }),
+    ...(state.includeSourceLines ? { sourceLines: pendingSourceLines } : {}),
     text,
     title: entryTitle(state.pendingFirst),
   };
@@ -348,6 +355,7 @@ const handleReleaseHeading = (
     entries: [],
     heading: heading.text,
     occurrence,
+    ...(state.includeSourceLines ? { sourceLine: state.lineIndex } : {}),
   };
   state.currentRelease = release;
   state.releases.push(release);
@@ -378,13 +386,20 @@ const handleHeadingLine = (state: ParserState, heading: HeadingLine): void => {
   state.sections.push(heading);
 };
 
+const appendEntryLine = (state: ParserState, line: string): void => {
+  state.pendingLines?.push(line);
+  if (state.includeSourceLines) {
+    state.pendingSourceLines.push(state.lineIndex);
+  }
+};
+
 const handleBulletLine = (state: ParserState, line: MarkdownLine): void => {
   const isNewSibling =
     state.pendingLines === null || line.indent <= state.pendingIndent;
 
   if (!isNewSibling) {
     // More indented than the active top-level bullet: a nested child.
-    state.pendingLines?.push(stripSignatures(line.raw));
+    appendEntryLine(state, stripSignatures(line.raw));
     state.lazy = true;
     return;
   }
@@ -419,7 +434,8 @@ const handleBulletLine = (state: ParserState, line: MarkdownLine): void => {
     state.pendingStableId = id;
     return "";
   });
-  state.pendingLines = [stripSignatures(text)];
+  state.pendingLines = [];
+  appendEntryLine(state, stripSignatures(text));
   state.pendingFirst = line.text;
   state.pendingIndent = line.indent;
   state.lazy = true;
@@ -455,7 +471,8 @@ const handleInertLine = (state: ParserState, line: MarkdownLine): void => {
     line.raw.trim().length > 0 &&
     line.indent > state.pendingIndent
   ) {
-    state.pendingLines.push(
+    appendEntryLine(
+      state,
       line.kind === "code" ? line.raw : stripSignatures(line.raw)
     );
   }
@@ -473,7 +490,7 @@ const handleProseLine = (
     return;
   }
   if (state.pendingLines !== null && line.indent > state.pendingIndent) {
-    state.pendingLines.push(stripSignatures(line.raw));
+    appendEntryLine(state, stripSignatures(line.raw));
     state.lazy = true;
   } else if (
     lazy ||
@@ -623,7 +640,8 @@ const checkPendingGrouping = (
 export function parseChangelog(
   markdown: string,
   sourcePath: string,
-  customerGrouping?: { productAreas: boolean }
+  customerGrouping?: { productAreas: boolean },
+  options?: { includeSourceLines: boolean }
 ): ParsedChangelog {
   const { diagnostics, lines } = classifyMarkdown(markdown);
   if (customerGrouping) {
@@ -632,13 +650,16 @@ export function parseChangelog(
   const state: ParserState = {
     currentRelease: null,
     diagnostics,
+    includeSourceLines: options?.includeSourceLines ?? false,
     lazy: false,
     legacySignatureCount: 0,
+    lineIndex: 0,
     malformedSignatures: [],
     pendingFirst: "",
     pendingIndent: -1,
     pendingInteriorSignature: null,
     pendingLines: null,
+    pendingSourceLines: [],
     pendingStableId: undefined,
     releaseOccurrences: new Map(),
     releases: [],
@@ -647,7 +668,8 @@ export function parseChangelog(
     unrecognizedHeadings: [],
   };
 
-  for (const line of lines) {
+  for (const [lineIndex, line] of lines.entries()) {
+    state.lineIndex = lineIndex;
     const { lazy } = state;
     state.lazy = false;
     const signature =

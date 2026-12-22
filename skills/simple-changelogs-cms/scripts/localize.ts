@@ -1,9 +1,5 @@
 #!/usr/bin/env bun
-import {
-  localizationDistribution,
-  localize,
-  renderLocalizedMarkdown,
-} from "./lib/localization.ts";
+import { localizationDistribution, localize } from "./lib/localization.ts";
 
 const usage =
   "Usage: bun scripts/localize.ts plan|check [REPO] or render|render-markdown SOURCE LOCALE [REPO]";
@@ -23,10 +19,10 @@ try {
       source: a,
     });
     if (command === "render-markdown") {
-      if (result.format !== "markdown" || !result.releases) {
+      if (!("markdown" in result) || typeof result.markdown !== "string") {
         throw new Error("render-markdown is only for Markdown history");
       }
-      console.log(renderLocalizedMarkdown(result.releases, result.links));
+      console.log(result.markdown.trimEnd());
     } else {
       console.log(JSON.stringify(result, null, 2));
     }

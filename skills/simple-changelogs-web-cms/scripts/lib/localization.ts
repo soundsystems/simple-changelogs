@@ -156,7 +156,83 @@ async function loadCms(
   }));
 }
 
-const REFERENCE_LINK = /^ {0,3}\[[^\]\n]+\]:[ \t]+\S/u;
+const REFERENCE_LINK = /^ {0,3}\[[^\]\n]+\]:([ \t]*\S.*)?$/u;
+const REFERENCE_DESTINATION = /^[ \t]*(?:<[^<>]+>|\S+)(?:[ \t]+.*)?$/u;
+const REFERENCE_TITLE = /^[ \t]*(["'(])/u;
+const TOP_LEVEL_BULLET = /^[-*+][ \t]+/u;
+const ANOTHER_MARKDOWN_BLOCK =
+  /^[ \t]*(?:[-*+][ \t]+|#{1,6}[ \t]+|\[[^\]]+\]:)/u;
+
+interface CanonicalLine {
+  kind: string;
+  raw: string;
+  text: string;
+}
+interface CanonicalMarkdown {
+  lines: CanonicalLine[];
+  releases: Array<{
+    line: number;
+    entries: number[][];
+  }>;
+}
+
+function referenceBlockEnd(lines: CanonicalLine[], start: number): number {
+  const first = lines[start];
+  const reference = first?.text.match(REFERENCE_LINK);
+  if (!reference || first?.kind !== "text") {
+    return start - 1;
+  }
+  let end = start;
+  if (!reference[1]?.trim()) {
+    const next = lines[end + 1];
+    if (
+      next?.kind !== "text" ||
+      ANOTHER_MARKDOWN_BLOCK.test(next.text) ||
+      !REFERENCE_DESTINATION.test(next.text)
+    ) {
+      return start - 1;
+    }
+    end += 1;
+  }
+  const possibleTitle = lines[end + 1];
+  const opener = possibleTitle?.text.match(REFERENCE_TITLE)?.[1];
+  if (opener && possibleTitle?.kind === "text") {
+    const closer = opener === "(" ? ")" : opener;
+    for (let index = end + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!(line?.kind === "text" && line.text.trim())) {
+        break;
+      }
+      const text = line.text.trimEnd();
+      if (text.length > 1 && text.endsWith(closer)) {
+        end = index;
+        break;
+      }
+    }
+  }
+  return end;
+}
+
+function referencesIn(lines: CanonicalLine[]) {
+  const links: string[] = [];
+  const positions = new Set<number>();
+  for (let index = 0; index < lines.length; index += 1) {
+    const end = referenceBlockEnd(lines, index);
+    if (end >= index) {
+      links.push(
+        lines
+          .slice(index, end + 1)
+          .map(({ raw }) => raw)
+          .join("\n")
+      );
+      for (let line = index; line <= end; line += 1) {
+        positions.add(line);
+      }
+      index = end;
+    }
+  }
+  return { links, positions };
+}
 
 async function loadMarkdown(raw: string, source: Source) {
   const parser = "changelog-parse.ts";
@@ -164,16 +240,24 @@ async function loadMarkdown(raw: string, source: Source) {
     join(import.meta.dir, parser)
   )) as {
     classifyMarkdown: (markdown: string) => {
-      lines: Array<{ kind: string; raw: string }>;
+      lines: CanonicalLine[];
     };
     parseChangelog: (
       markdown: string,
-      path: string
+      path: string,
+      grouping: undefined,
+      options: { includeSourceLines: boolean }
     ) => {
       diagnostics: string[];
       releases: Array<{
         date: string | null;
-        entries: Array<{ sections: string[]; stableId?: string; text: string }>;
+        entries: Array<{
+          sections: string[];
+          sourceLines?: number[];
+          stableId?: string;
+          text: string;
+        }>;
+        sourceLine?: number;
         heading: string;
         unreleased: boolean;
         version: string | null;
@@ -181,7 +265,16 @@ async function loadMarkdown(raw: string, source: Source) {
       unrecognizedHeadings: string[];
     };
   };
-  const parsed = parseChangelog(raw, source.path);
+  const { lines } = classifyMarkdown(raw);
+  const { links, positions } = referencesIn(lines);
+  // Definitions are not release notes, even after a list item. Mask them
+  // without changing positions before asking the canonical query parser.
+  const canonicalNotes = lines
+    .map(({ raw: line }, index) => (positions.has(index) ? "" : line))
+    .join("\n");
+  const parsed = parseChangelog(canonicalNotes, source.path, undefined, {
+    includeSourceLines: true,
+  });
   if (parsed.diagnostics.length > 0 || parsed.unrecognizedHeadings.length > 0) {
     throw new Error(
       `Invalid canonical history ${source.path}: ${[
@@ -203,23 +296,42 @@ async function loadMarkdown(raw: string, source: Source) {
       : (release.version ?? release.heading),
     version: release.version ?? undefined,
   }));
-  const links = classifyMarkdown(raw)
-    .lines.filter(
-      ({ kind, raw: line }) => kind === "text" && REFERENCE_LINK.test(line)
-    )
-    .map(({ raw: line }) => line);
-  return { links, releases };
+  const markdown: CanonicalMarkdown = {
+    lines,
+    releases: parsed.releases.map((release) => {
+      if (release.sourceLine === undefined) {
+        throw new Error("Missing canonical release position");
+      }
+      return {
+        entries: release.entries.map(({ sourceLines }) => {
+          if (!(sourceLines && sourceLines.length > 0)) {
+            throw new Error("Missing canonical note position");
+          }
+          return sourceLines;
+        }),
+        line: release.sourceLine,
+      };
+    }),
+  };
+  return { links, markdown, releases };
 }
 
 const loadHistory = async (
   root: string,
   source: Source,
   distribution: Distribution
-) => {
+): Promise<{
+  links: string[];
+  markdown?: CanonicalMarkdown;
+  releases: Release[];
+}> => {
   const raw = await readDocument(root, source.path);
   switch (source.format) {
     case "cms":
-      return { links: [], releases: await loadCms(raw, distribution) };
+      return {
+        links: [],
+        releases: await loadCms(raw, distribution),
+      };
     case "shopify":
       return { links: [], releases: loadShopify(raw) };
     default:
@@ -240,37 +352,159 @@ function supportedSources(sources: Source[], distribution: Distribution) {
   return supported;
 }
 
-export function renderLocalizedMarkdown(
-  releases: Array<
-    Release & {
-      entries: Array<Release["entries"][number] & { fallback: boolean }>;
+type LocalizedRelease = Release & {
+  entries: Array<Release["entries"][number] & { fallback: boolean }>;
+};
+
+const structureToken = (type: string, children: string, detail?: unknown) =>
+  JSON.stringify([type, detail ?? null, children]);
+
+function markdownStructure(source: string) {
+  const bunMarkdown = globalThis.Bun?.markdown;
+  if (!bunMarkdown?.render) {
+    throw new Error(
+      "Markdown localization validation requires Bun 1.3.13 or newer"
+    );
+  }
+  return bunMarkdown.render(source, {
+    blockquote: (children) => structureToken("quote", children),
+    code: (children, meta) => structureToken("code", children, meta?.language),
+    codespan: (children) => structureToken("code-span", children),
+    heading: (children, { level }) =>
+      structureToken("heading", children, level),
+    hr: () => structureToken("rule", ""),
+    html: (children) => structureToken("html", children),
+    image: (children, { src, title }) =>
+      structureToken("image", children, [src, title]),
+    link: (children, { href, title }) =>
+      structureToken("link", children, [href, title]),
+    list: (children, { depth, ordered, start }) =>
+      structureToken("list", children, [depth, ordered, start]),
+    listItem: (children, { checked, depth, ordered }) =>
+      structureToken("item", children, [depth, ordered, checked]),
+    paragraph: (children) => structureToken("paragraph", children),
+    table: (children) => structureToken("table", children),
+    td: (children) => structureToken("cell", children),
+    text: () => "",
+    th: (children) => structureToken("header-cell", children),
+    tr: (children) => structureToken("row", children),
+  });
+}
+
+function markdownNote(entry: LocalizedRelease["entries"][number]) {
+  const text = entry.text.trim();
+  return TOP_LEVEL_BULLET.test(text) ? text : `- ${text}`;
+}
+
+function verifyNote(
+  source: Release["entries"][number],
+  entry: LocalizedRelease["entries"][number],
+  links: string[],
+  problems: string[]
+) {
+  if (entry.fallback) {
+    return;
+  }
+  const refs = links.join("\n");
+  if (
+    markdownStructure(`${source.text}\n\n${refs}`) !==
+    markdownStructure(`${markdownNote(entry)}\n\n${refs}`)
+  ) {
+    problems.push(
+      `${entry.id ?? "note"}: translation must preserve Markdown structure and link destinations`
+    );
+  }
+}
+
+function publicLine(line: CanonicalLine): string {
+  if (line.kind === "comment") {
+    return "";
+  }
+  return line.kind === "code" ? line.raw : line.text;
+}
+
+function reconstructedMarkdown(
+  source: CanonicalMarkdown,
+  canonical: Release[],
+  view: LocalizedRelease[],
+  links: string[],
+  problems: string[]
+) {
+  const render: Array<string | null> = source.lines.map(publicLine);
+  for (const [releaseIndex, release] of source.releases.entries()) {
+    const expected = canonical[releaseIndex];
+    const actual = view[releaseIndex];
+    if (!(expected && actual)) {
+      throw new Error("Mismatched canonical release position");
     }
-  >,
-  links: string[] = []
-): string {
-  const parts: string[] = [];
-  for (const release of releases) {
-    parts.push(`## ${release.heading ?? release.id}`);
-    let previous: string[] = [];
-    for (const entry of release.entries) {
-      const sections = entry.sections ?? [];
-      let shared = 0;
-      while (
-        shared < sections.length &&
-        sections[shared] === previous[shared]
-      ) {
-        shared += 1;
+    for (const [entryIndex, positions] of release.entries.entries()) {
+      const entry = actual.entries[entryIndex];
+      const original = expected.entries[entryIndex];
+      const [first, ...rest] = positions;
+      if (!(entry && original) || first === undefined) {
+        throw new Error("Mismatched canonical note position");
       }
-      for (const [index, section] of sections.entries()) {
-        if (index >= shared) {
-          parts.push(`${"#".repeat(index + 3)} ${section}`);
-        }
+      verifyNote(original, entry, links, problems);
+      if (entry.fallback) {
+        // Keep accepted line spacing and reference definitions verbatim.
+        // Only the first line can contain the canonical stable-note marker.
+        render[first] = original.text.split("\n")[0] ?? "";
+        continue;
       }
-      parts.push(entry.text);
-      previous = sections;
+      render[first] = markdownNote(entry);
+      for (const position of rest) {
+        render[position] = null;
+      }
     }
   }
-  return [...parts, ...links].join("\n\n");
+  const localized = render.filter((line) => line !== null).join("\n");
+  if (
+    problems.length === 0 &&
+    markdownStructure(source.lines.map(publicLine).join("\n")) !==
+      markdownStructure(localized)
+  ) {
+    problems.push(
+      "Localized document changes canonical Markdown structure or link destinations"
+    );
+  }
+  return localized;
+}
+
+function structuredMarkdownBlocks(
+  source: CanonicalMarkdown,
+  view: LocalizedRelease[]
+) {
+  return view.map((release, index) => {
+    const template = source.releases[index];
+    if (!template) {
+      throw new Error("Mismatched canonical release position");
+    }
+    const end = source.releases[index + 1]?.line ?? source.lines.length;
+    const entryLines = new Set(template.entries.flat());
+    const canonicalBlocks: Array<{ beforeEntry: number; text: string }> = [];
+    let pending: string[] = [];
+    let beforeEntry = 0;
+    function flush() {
+      const text = pending.join("\n").trim();
+      if (text) {
+        canonicalBlocks.push({ beforeEntry, text });
+      }
+      pending = [];
+    }
+    const start = template.line + 1;
+    for (const [offset, line] of source.lines.slice(start, end).entries()) {
+      const lineIndex = start + offset;
+      if (lineIndex === template.entries[beforeEntry]?.[0]) {
+        flush();
+        beforeEntry += 1;
+      }
+      if (!entryLines.has(lineIndex)) {
+        pending.push(publicLine(line));
+      }
+    }
+    flush();
+    return { ...release, canonicalBlocks };
+  });
 }
 
 export async function localize(
@@ -300,7 +534,11 @@ export async function localize(
     if (!source?.locales.includes(request.locale)) {
       throw new Error("The requested source and locale are not configured");
     }
-    const { releases, links } = await loadHistory(root, source, distribution);
+    const { releases, links, markdown } = await loadHistory(
+      root,
+      source,
+      distribution
+    );
     const ledger = await readLedger(root, source, request.locale);
     const { problems, view, work } = buildView(
       releases,
@@ -309,9 +547,12 @@ export async function localize(
       ledger,
       false
     );
+    const renderedMarkdown = markdown
+      ? reconstructedMarkdown(markdown, releases, view, links, problems)
+      : undefined;
     if (problems.length > 0 || work.length > 0) {
       throw new Error(
-        `Cannot render incomplete locale ${request.locale}: ${problems.length} missing IDs, ${work.length} untranslated or stale notes`
+        `Cannot render incomplete locale ${request.locale}: ${problems.length} Markdown or source problems, ${work.length} untranslated or stale notes`
       );
     }
     return {
@@ -321,24 +562,39 @@ export async function localize(
       links,
       locale: request.locale,
       ok: true as const,
-      releases: view,
+      releases: markdown ? structuredMarkdownBlocks(markdown, view) : view,
+      ...(renderedMarkdown === undefined ? {} : { markdown: renderedMarkdown }),
       source: source.id,
       sourceLocale,
     };
   }
   const groups = await Promise.all(
     supported.map(async (source) => {
-      const { releases } = await loadHistory(root, source, distribution);
+      const { releases, links, markdown } = await loadHistory(
+        root,
+        source,
+        distribution
+      );
       const views = await Promise.all(
         source.locales.map(async (locale) => {
           const ledger = await readLedger(root, source, locale);
-          return buildView(
+          const result = buildView(
             releases,
             source,
             locale,
             ledger,
             request.kind === "plan"
           );
+          if (markdown) {
+            reconstructedMarkdown(
+              markdown,
+              releases,
+              result.view,
+              links,
+              result.problems
+            );
+          }
+          return result;
         })
       );
       return {

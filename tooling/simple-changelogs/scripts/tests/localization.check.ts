@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { writeFileSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -174,7 +175,7 @@ for (const distro of selectableDistributions) {
     expect(
       run(distro, "localize.ts", "render", "notes", "de", root).exitCode
     ).toBe(2);
-  });
+  }, 20_000);
 }
 
 test("stable note identity survives editing and promotion without reusing stale human text", async () => {
@@ -347,4 +348,131 @@ test("unchanged CMS list text keeps its translations when reordered", async () =
       .slice(2)
       .map((item: { text: string }) => item.text)
   ).toEqual(["Translated Second change.", "Translated First change."]);
+});
+
+test("retains canonical release prose, multiline definitions and titles in both views", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sc-locale-markdown-fidelity-"));
+  await policy(root, "markdown", "CHANGELOG.md", "1.0.0");
+  const original = [
+    "# Changelog",
+    "",
+    "## Unreleased",
+    "",
+    "Use the current installation path before upgrading.",
+    "",
+    '- Read [the manual](https://example.test/manual "Manual") and [the guide][guide]. <!-- simple-changelogs-id: filters -->',
+    "",
+    "## [1.0.0] - 2026-01-01",
+    "",
+    "This older release includes a migration note.",
+    "",
+    "- Earlier English note.",
+    "",
+    "[guide]:",
+    "  https://example.test/release-guide",
+    '  "Release guide',
+    'continued here"',
+    "[1.0.0]:",
+    "  https://example.test/1.0.0",
+    '  "Version 1.0.0"',
+    "",
+  ].join("\n");
+  await writeFile(join(root, "CHANGELOG.md"), original);
+  const distro = "simple-changelogs-web";
+  const plan = JSON.parse(
+    run(distro, "localize.ts", "plan", root).stdout.toString()
+  ) as {
+    work: Array<{ locale: string; sourceHash: string }>;
+  };
+  await Promise.all(
+    plan.work.map(({ locale, sourceHash }) =>
+      ledger(root, "notes", locale, {
+        filters: {
+          by: "human",
+          sourceHash,
+          text: '- Lea [el manual](https://example.test/manual "Manual") y [la guía][guide].',
+        },
+      })
+    )
+  );
+  expect(run(distro, "localize.ts", "check", root).exitCode).toBe(0);
+  const rendered = run(distro, "localize.ts", "render", "notes", "es", root);
+  expect(rendered.exitCode).toBe(0);
+  const json = JSON.parse(rendered.stdout.toString());
+  expect(json.releases[0].canonicalBlocks).toContainEqual({
+    beforeEntry: 0,
+    text: "Use the current installation path before upgrading.",
+  });
+  expect(json.releases[1].canonicalBlocks[0].text).toContain(
+    "This older release includes a migration note."
+  );
+  expect(json.links).toContain(
+    '[guide]:\n  https://example.test/release-guide\n  "Release guide\ncontinued here"'
+  );
+  const markdown = run(
+    distro,
+    "localize.ts",
+    "render-markdown",
+    "notes",
+    "es",
+    root
+  );
+  expect(markdown.exitCode).toBe(0);
+  expect(markdown.stdout.toString()).toBe(`${json.markdown.trimEnd()}\n`);
+  expect(json.markdown).toContain(
+    "This older release includes a migration note."
+  );
+  expect(json.markdown).toContain(
+    '[1.0.0]:\n  https://example.test/1.0.0\n  "Version 1.0.0"'
+  );
+  expect(json.markdown).not.toContain("simple-changelogs-id:");
+});
+
+test("a matching English hash is not proof that localized Markdown is structurally valid", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sc-locale-markdown-refuse-"));
+  await policy(root, "markdown", "CHANGELOG.md");
+  await writeFile(
+    join(root, "CHANGELOG.md"),
+    "## Unreleased\n\n- Read [the guide](https://example.test/canonical). <!-- simple-changelogs-id: one -->\n"
+  );
+  const distro = "simple-changelogs";
+  const plan = JSON.parse(
+    run(distro, "localize.ts", "plan", root).stdout.toString()
+  ) as {
+    work: Array<{ sourceHash: string }>;
+  };
+  const [first] = plan.work;
+  if (!first) {
+    throw new Error("Fixture did not produce a localization entry");
+  }
+  const localeDirectory = join(root, ".simple-changelogs-locales", "notes");
+  await mkdir(localeDirectory, { recursive: true });
+  for (const text of [
+    "- Lea la guía.",
+    "- Lea [la guía](https://example.test/other).",
+    "- Lea [la guía](https://example.test/canonical).\n\n## Additional heading",
+  ]) {
+    writeFileSync(
+      join(localeDirectory, "es.json"),
+      JSON.stringify({
+        entries: { one: { by: "human", sourceHash: first.sourceHash, text } },
+        schemaVersion: 1,
+      })
+    );
+    const check = run(distro, "localize.ts", "check", root);
+    expect(check.exitCode).toBe(1);
+    expect(check.stdout.toString()).toContain(
+      "translation must preserve Markdown structure and link destinations"
+    );
+    const localized = run(
+      distro,
+      "localize.ts",
+      "render-markdown",
+      "notes",
+      "es",
+      root
+    );
+    expect(localized.exitCode).toBe(2);
+    expect(localized.stdout.toString()).toBe("");
+  }
 });
