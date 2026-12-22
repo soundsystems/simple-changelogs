@@ -158,6 +158,7 @@ async function loadCms(
 
 const REFERENCE_LINK = /^ {0,3}\[[^\]\n]+\]:([ \t]*\S.*)?$/u;
 const REFERENCE_DESTINATION = /^[ \t]*(?:<[^<>]+>|\S+)(?:[ \t]+.*)?$/u;
+const REFERENCE_INLINE_TITLE = /^[ \t]*(?:<[^<>]+>|\S+)[ \t]+(["'(].*)$/u;
 const REFERENCE_TITLE = /^[ \t]*(["'(])/u;
 const TOP_LEVEL_BULLET = /^[-*+][ \t]+/u;
 const ANOTHER_MARKDOWN_BLOCK =
@@ -194,17 +195,26 @@ function referenceBlockEnd(lines: CanonicalLine[], start: number): number {
     }
     end += 1;
   }
-  const possibleTitle = lines[end + 1];
-  const opener = possibleTitle?.text.match(REFERENCE_TITLE)?.[1];
-  if (opener && possibleTitle?.kind === "text") {
+  const destination = end === start ? reference[1] : lines[end]?.text;
+  const inlineTitle = destination?.match(REFERENCE_INLINE_TITLE)?.[1];
+  const titleLine = inlineTitle ? end : end + 1;
+  const titleStart = inlineTitle ?? lines[titleLine]?.text;
+  const opener = titleStart?.match(REFERENCE_TITLE)?.[1];
+  if (opener && lines[titleLine]?.kind === "text") {
     const closer = opener === "(" ? ")" : opener;
-    for (let index = end + 1; index < lines.length; index += 1) {
+    for (let index = titleLine; index < lines.length; index += 1) {
       const line = lines[index];
       if (!(line?.kind === "text" && line.text.trim())) {
         break;
       }
-      const text = line.text.trimEnd();
-      if (text.length > 1 && text.endsWith(closer)) {
+      const text =
+        index === titleLine ? (titleStart ?? "").trim() : line.text.trimEnd();
+      const backslashes = text.slice(0, -1).match(/\\+$/u)?.[0].length ?? 0;
+      if (
+        (index !== titleLine || text.length > 1) &&
+        text.endsWith(closer) &&
+        backslashes % 2 === 0
+      ) {
         end = index;
         break;
       }

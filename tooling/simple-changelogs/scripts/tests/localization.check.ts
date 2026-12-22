@@ -360,7 +360,7 @@ test("retains canonical release prose, multiline definitions and titles in both 
     "",
     "Use the current installation path before upgrading.",
     "",
-    '- Read [the manual](https://example.test/manual "Manual") and [the guide][guide]. <!-- simple-changelogs-id: filters -->',
+    '- Read [the manual](https://example.test/manual "Manual") and [the guide][guide], [inline][inline], [split][split]. <!-- simple-changelogs-id: filters -->',
     "",
     "## [1.0.0] - 2026-01-01",
     "",
@@ -372,6 +372,11 @@ test("retains canonical release prose, multiline definitions and titles in both 
     "  https://example.test/release-guide",
     '  "Release guide',
     'continued here"',
+    '[inline]: https://example.test/inline "Inline title',
+    '  continued here"',
+    "[split]:",
+    '  https://example.test/split "Split title',
+    '  continued here"',
     "[1.0.0]:",
     "  https://example.test/1.0.0",
     '  "Version 1.0.0"',
@@ -390,7 +395,7 @@ test("retains canonical release prose, multiline definitions and titles in both 
         filters: {
           by: "human",
           sourceHash,
-          text: '- Lea [el manual](https://example.test/manual "Manual") y [la guía][guide].',
+          text: '- Lea [el manual](https://example.test/manual "Manual") y [la guía][guide], [en línea][inline], [dividido][split].',
         },
       })
     )
@@ -408,6 +413,12 @@ test("retains canonical release prose, multiline definitions and titles in both 
   );
   expect(json.links).toContain(
     '[guide]:\n  https://example.test/release-guide\n  "Release guide\ncontinued here"'
+  );
+  expect(json.links).toContain(
+    '[inline]: https://example.test/inline "Inline title\n  continued here"'
+  );
+  expect(json.links).toContain(
+    '[split]:\n  https://example.test/split "Split title\n  continued here"'
   );
   const markdown = run(
     distro,
