@@ -1,11 +1,8 @@
 # Localized release notes
 
-Use one canonical history. Opt in only for languages the existing product
-surface supports. Do not localize developer history, invent a new public
-surface, or rewrite old releases to add localization.
-
-Commit `.simple-changelogs-locales.json` only after proving the source and
-destination's locales. Example for Web:
+Keep one canonical history. Use only supported destination locales; do not
+translate developer history, add public surfaces, or rewrite old releases.
+Verify source and destination before committing `.simple-changelogs-locales.json`:
 
 ```json
 {
@@ -27,9 +24,8 @@ Full, Mobile, Web and Skill Maintainer use `markdown` for the reader-facing
 history; Web+CMS can additionally use `cms`. CMS-only uses `cms` for its
 operator JSON, with `after` pointing to a CMS entry ID, not a version. Shopify
 uses `shopify` only for an authorized, saved `verified-live` evidence report.
-Use private scratch files for that advisory output. Do not commit the receipt
-or start another durable history. Web remains the storefront owner. This
-grants no Shopify access. Set distinct source IDs for distinct histories.
+Keep Shopify receipts and advisory output in private scratch. No new history
+or Shopify access; Web owns storefront history. Use unique source IDs.
 
 `after` excludes that exact canonical release and earlier from translation
 coverage, not from output. Omit it only for a new history or approved backfill.
@@ -59,20 +55,15 @@ stable ID in `.simple-changelogs-locales/SOURCE/LOCALE.json`:
 }
 ```
 
-Markdown localization needs Bun 1.3.13 or later. Keep the selected note's
-list structure and canonical link destinations and titles; translate visible
-link labels without changing what they open. An invalid translation is not
-released even if its source hash is current.
+Markdown needs Bun 1.3.13+. Keep list structure and link destinations/titles;
+visible link labels can change. A current hash does not excuse invalid Markdown.
 
 Run `bun scripts/localize.ts check REPO` before release, and
 `bun scripts/localize.ts render SOURCE LOCALE REPO` to generate structured
 notes for approved destinations; Markdown owners also have `render-markdown`
 with the same arguments. Render refuses missing or stale required
-copy and marks source-language fallback for uncovered older notes. Markdown
-output preserves accepted canonical release prose and full reference link
-blocks, including continuations. In structured Markdown output, each release
-has a `canonicalBlocks` array with canonical text and its `beforeEntry` position;
-the `markdown` field contains the complete localized document. Keep
-release dates, versions, order, destinations, and access rules canonical.
-CMS output stays operator-only. Store submissions still use their own
-localized fields, approval, and character limits.
+copy and marks fallback for older notes. It preserves Markdown prose and
+reference definitions, including continuations. JSON provides per-release
+`canonicalBlocks` (text and `beforeEntry`) and the complete `markdown`.
+Preserve dates, versions, order, destinations, and access. CMS stays internal;
+stores retain their own localized fields, approval and limits.
