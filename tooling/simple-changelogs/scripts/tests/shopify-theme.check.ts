@@ -337,11 +337,11 @@ test("theme companion stays discoverable without claiming the root release train
   expect(
     mapping.groupings.flatMap((group: { skills: string[] }) => group.skills)
   ).toContain(name);
-  expect(manifest.distributions).toContainEqual({ guidanceVersion: 29, name });
+  expect(manifest.distributions).toContainEqual({ guidanceVersion: 30, name });
   expect(await file(join(dir, "changelog-provider.json")).json()).toEqual({
     distribution: "shopify-theme",
     features: [],
-    guidanceVersion: 29,
+    guidanceVersion: 30,
     provider: "simple-changelogs",
     receiptVersions: [],
     requestVersions: [],

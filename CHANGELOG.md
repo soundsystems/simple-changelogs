@@ -2,10 +2,17 @@
 
 ## Unreleased
 
+## 0.30.0 - 2026-12-23
+
 - Generate release notes for the languages your project supports without
   maintaining separate release histories. Keep completed translations and
   see exactly what needs an update before shipping.
 <!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:54:46Z" -->
+- Keep original release context and reference links alongside translations,
+  including standalone release prose in its original language. Translated notes
+  retain Markdown paragraphs and hard-break spacing. Reuse up-to-date
+  translations and flag stale copy before release.
+<!-- simple-changelogs-signature agent="gpt-6.1-sol" at="2026-12-23T09:48:01-06:00" -->
 
 ## 0.29.1 - 2026-12-13
 
