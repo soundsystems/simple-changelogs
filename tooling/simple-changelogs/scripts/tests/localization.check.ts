@@ -3,9 +3,10 @@ import { writeFileSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { spawnSync } from "bun";
+import { markdown as bunMarkdown, spawnSync } from "bun";
 import { selectableDistributions } from "../../../sync-distros.ts";
 import { parseChangelog } from "../lib/changelog-parse.ts";
+import { extractCurationSource } from "../lib/curation-source.ts";
 
 const skills = resolve(import.meta.dir, "../../../../skills");
 const sha = "a".repeat(40);
@@ -487,3 +488,243 @@ test("a matching English hash is not proof that localized Markdown is structural
     expect(localized.stdout.toString()).toBe("");
   }
 });
+
+interface MarkdownWork {
+  id: string;
+  locale: string;
+  sourceHash: string;
+  status: string;
+  text: string;
+}
+
+function markdownPlan(root: string): MarkdownWork[] {
+  const result = run("simple-changelogs-web", "localize.ts", "plan", root);
+  expect(result.exitCode).toBe(0);
+  return JSON.parse(result.stdout.toString()).work;
+}
+
+async function translateNote(
+  root: string,
+  text: string,
+  work = markdownPlan(root)
+) {
+  await Promise.all(
+    work.map(({ id, locale, sourceHash }) =>
+      ledger(root, "notes", locale, {
+        [id]: { by: "human", sourceHash, text },
+      })
+    )
+  );
+}
+
+test.each(["after", "inside"])(
+  "localized paragraphs retain the public source span without metadata and with definitions %s the note",
+  async (placement) => {
+    const root = await mkdtemp(join(tmpdir(), "sc-locale-paragraphs-"));
+    await policy(root, "markdown", "CHANGELOG.md");
+    const refs = '[guide]: https://example.test/guide "Guide"';
+    const note = [
+      "- Read [the guide][guide]. <!-- simple-changelogs-id: one -->",
+      "",
+      "  <!-- private-note: withheld -->",
+      "",
+      ...(placement === "inside" ? [`  ${refs}`, ""] : []),
+      '  Second paragraph. <!-- simple-changelogs-signature agent="Private Author" at="2026-12-17T00:00:00Z" -->',
+    ].join("\n");
+    await writeFile(
+      join(root, "CHANGELOG.md"),
+      `## 1.1.0 - 2026-12-17\n\n${note}\n\n${placement === "after" ? refs : ""}\n`
+    );
+    const work = markdownPlan(root);
+    expect(work[0]?.text).toContain("\n\n");
+    expect(JSON.stringify(work)).not.toContain("private-note");
+    expect(JSON.stringify(work)).not.toContain("Private Author");
+    expect(JSON.stringify(work)).not.toContain("simple-changelogs-");
+    expect(JSON.stringify(work)).not.toContain("[guide]:");
+    const text = "- Lea [la guía][guide].\n\n  Segundo párrafo.";
+    await translateNote(root, text);
+    expect(
+      run("simple-changelogs-web", "localize.ts", "check", root).exitCode
+    ).toBe(0);
+    const rendered = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render",
+      "notes",
+      "es",
+      root
+    );
+    expect(rendered.exitCode).toBe(0);
+    const result = JSON.parse(rendered.stdout.toString());
+    expect(result.releases[0].entries).toEqual([
+      { fallback: false, id: "one", sections: [], text },
+    ]);
+    expect(result.releases[0].canonicalBlocks).toEqual([
+      { beforeEntry: 1, text: refs },
+    ]);
+    expect(bunMarkdown.html(result.markdown)).toContain(
+      "<p>Segundo párrafo.</p>"
+    );
+    expect(rendered.stdout.toString()).not.toContain("private-note");
+    expect(rendered.stdout.toString()).not.toContain("Private Author");
+    expect(rendered.stdout.toString()).not.toContain("simple-changelogs-");
+    const markdown = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render-markdown",
+      "notes",
+      "es",
+      root
+    );
+    expect(markdown.exitCode).toBe(0);
+    expect(markdown.stdout.toString()).toBe(`${result.markdown.trimEnd()}\n`);
+  }
+);
+
+test.each([
+  "- Primero.\n  Segundo.",
+  "- Primero y segundo.",
+  "- Primero.\n\n  > Segundo.",
+  "- Primero.\n\n  - Segundo.",
+  "- Primero.\n\n  ```text\n  Segundo.\n  ```",
+])(
+  "localized notes refuse flattened or replaced paragraph blocks: %s",
+  async (text) => {
+    const root = await mkdtemp(join(tmpdir(), "sc-locale-paragraph-blocks-"));
+    await policy(root, "markdown", "CHANGELOG.md");
+    await writeFile(
+      join(root, "CHANGELOG.md"),
+      "## 1.1.0 - 2026-12-17\n\n- First. <!-- simple-changelogs-id: one -->\n\n  Second.\n"
+    );
+    const work = markdownPlan(root);
+    await translateNote(root, text, work);
+    const check = run("simple-changelogs-web", "localize.ts", "check", root);
+    expect(check.exitCode).toBe(1);
+    expect(check.stdout.toString()).toContain(
+      "translation must preserve Markdown structure and link destinations"
+    );
+    const rendered = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render-markdown",
+      "notes",
+      "es",
+      root
+    );
+    expect(rendered.exitCode).toBe(2);
+    expect(rendered.stdout.toString()).toBe("");
+  }
+);
+
+test("localized hard breaks validate and render with their spaces intact", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sc-locale-hard-break-"));
+  await policy(root, "markdown", "CHANGELOG.md");
+  await writeFile(
+    join(root, "CHANGELOG.md"),
+    "## 1.1.0 - 2026-12-17\n\n- First. <!-- simple-changelogs-id: one -->  \n  Second.\n"
+  );
+  const work = markdownPlan(root);
+  expect(work[0]?.text).toContain("  \n");
+  await translateNote(root, "- Primero.  \n  Segundo.", work);
+  expect(
+    run("simple-changelogs-web", "localize.ts", "check", root).exitCode
+  ).toBe(0);
+  const rendered = run(
+    "simple-changelogs-web",
+    "localize.ts",
+    "render",
+    "notes",
+    "es",
+    root
+  );
+  expect(rendered.exitCode).toBe(0);
+  const result = JSON.parse(rendered.stdout.toString());
+  expect(result.markdown).toContain("- Primero.  \n  Segundo.");
+  expect(bunMarkdown.html(result.markdown)).toContain("Primero.<br />");
+  const renderedMarkdown = run(
+    "simple-changelogs-web",
+    "localize.ts",
+    "render-markdown",
+    "notes",
+    "es",
+    root
+  );
+  expect(renderedMarkdown.exitCode).toBe(0);
+  expect(renderedMarkdown.stdout.toString()).toContain(
+    "- Primero.  \n  Segundo."
+  );
+});
+
+for (const [name, changed] of [
+  [
+    "paragraph break",
+    "- First. <!-- simple-changelogs-id: one -->\n\n  Second.",
+  ],
+  ["hard break", "- First. <!-- simple-changelogs-id: one -->  \n  Second."],
+] as const) {
+  test(`${name} changes localization hashes and fallback while query and curation identities stay normalized`, async () => {
+    const root = await mkdtemp(join(tmpdir(), "sc-locale-structure-hash-"));
+    await policy(root, "markdown", "CHANGELOG.md");
+    const path = join(root, "CHANGELOG.md");
+    const original = "- First. <!-- simple-changelogs-id: one -->\n  Second.";
+    const history = (text: string) => `## 1.0.0 - 2026-01-01\n\n${text}\n`;
+    await writeFile(path, history(original));
+    const first = markdownPlan(root);
+    await translateNote(root, "- Primero.\n  Segundo.");
+    await writeFile(path, history(changed));
+    const next = markdownPlan(root);
+    expect(next[0]).toMatchObject({ id: "one", status: "stale-human" });
+    expect(next[0]?.sourceHash).not.toBe(first[0]?.sourceHash);
+    expect(next[0]?.text).not.toBe(first[0]?.text);
+    const query = (text: string) =>
+      parseChangelog(history(text), "CHANGELOG.md").releases[0]?.entries[0];
+    expect(query(changed)).toEqual(query(original));
+    const curated = (text: string) =>
+      extractCurationSource(history(text), "CHANGELOG.md").items[0];
+    expect(curated(changed)?.itemId).toBe(curated(original)?.itemId);
+    expect(curated(changed)?.normalizedText).toBe(
+      curated(original)?.normalizedText
+    );
+    expect(
+      run("simple-changelogs-web", "localize.ts", "render", "notes", "es", root)
+        .exitCode
+    ).toBe(2);
+    await policy(root, "markdown", "CHANGELOG.md", "1.0.0");
+    const rendered = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render",
+      "notes",
+      "es",
+      root
+    );
+    expect(rendered.exitCode).toBe(0);
+    const result = JSON.parse(rendered.stdout.toString());
+    expect(result.releases[0].entries[0]).toMatchObject({
+      fallback: true,
+      id: "one",
+      text: next[0]?.text,
+    });
+    expect(result.markdown).toContain(next[0]?.text);
+    expect(result.markdown).not.toContain("Primero");
+    expect(result.markdown).not.toContain("simple-changelogs-id");
+    expect(bunMarkdown.html(result.markdown)).toBe(
+      bunMarkdown.html(
+        history(changed.replace("<!-- simple-changelogs-id: one -->", ""))
+      )
+    );
+    await writeFile(path, history(original));
+    const current = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render",
+      "notes",
+      "es",
+      root
+    );
+    expect(current.exitCode).toBe(0);
+    expect(
+      JSON.parse(current.stdout.toString()).releases[0].entries[0]
+    ).toMatchObject({ fallback: false, id: "one" });
+  });
+}
