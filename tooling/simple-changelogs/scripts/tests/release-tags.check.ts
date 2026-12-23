@@ -1551,7 +1551,7 @@ describe("release tags in the guidance-update notice", () => {
 
     for (const [index, [distribution, recorded]] of cases.entries()) {
       expect(inspections[index]?.guidanceUpdate).toMatchObject({
-        currentVersion: 29,
+        currentVersion: 30,
         questions: [
           "release-tags",
           ...(distribution === "skill-repository"
@@ -1570,7 +1570,7 @@ describe("release tags in the guidance-update notice", () => {
     }
   });
 
-  test("skips the question when the setting exists, and CMS says nothing changes", async () => {
+  test("skips the question when the setting exists, and CMS never asks about tags", async () => {
     const answered = await gitRepository();
     await writeJson(
       answered,
@@ -1596,15 +1596,15 @@ describe("release tags in the guidance-update notice", () => {
       inspect(cms, "cms"),
     ]);
 
-    expect(web.guidanceUpdate?.currentVersion).toBe(29);
+    expect(web.guidanceUpdate?.currentVersion).toBe(30);
     expect(web.guidanceUpdate?.questions).toEqual(["emphasize-ui-terms"]);
     expect(operator.guidanceUpdate).toMatchObject({
-      currentVersion: 29,
+      currentVersion: 30,
       recordedVersion: 7,
       summaryBullets: [
-        "Current requests override saved communication style for this task.",
         "Optional Shopify skill added. No changes here.",
         "No changes to this workflow.",
+        "Optional localization reuses current translations and flags stale copy. No backfill.",
       ],
       userPrompt: null,
     });
@@ -1629,7 +1629,7 @@ describe("release tags in the guidance-update notice", () => {
     // Both tracks are behind a later checkpoint, so the notice exists, but a
     // policy already at 25 is never asked the release-tag question again.
     expect(inspection.guidanceUpdate).toMatchObject({
-      currentVersion: 29,
+      currentVersion: 30,
       recordedVersion: 25,
     });
     expect(inspection.guidanceUpdate?.questions).toEqual([
@@ -1802,13 +1802,13 @@ describe("release tags in the guidance-update notice", () => {
     expect(answeredPolicy.releaseTags).toBe("v{version}");
     expect(answeredPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 29,
+      version: 30,
     });
     expect(withoutAnswer.status).toBe("configured");
     expect(Object.hasOwn(silentPolicy, "releaseTags")).toBe(false);
     expect(silentPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 29,
+      version: 30,
     });
     expect(after.guidanceUpdate).toBeNull();
   });
@@ -2280,7 +2280,7 @@ describe("unified guidance 25 and release-tag guidance", () => {
     ) as { distributions: { guidanceVersion: number; name: string }[] };
     expect(
       manifest.distributions.map(({ guidanceVersion }) => guidanceVersion)
-    ).toEqual([29, 29, 29, 29, 29, 29, 29]);
+    ).toEqual([30, 30, 30, 30, 30, 30, 30]);
     const snapshots = await Promise.all(
       Object.entries(DISTRIBUTION_DIRECTORIES).map(
         async ([distribution, directory]) => {
@@ -2300,10 +2300,10 @@ describe("unified guidance 25 and release-tag guidance", () => {
       )
     );
     for (const { inspection, marker, skill, updates } of snapshots) {
-      expect(skill).toContain("Current guidance version: 29\n");
-      expect(JSON.parse(marker).guidanceVersion).toBe(29);
-      expect(inspection.capabilities?.guidanceVersion).toBe(29);
-      for (const version of [25, 26, 27, 28, 29]) {
+      expect(skill).toContain("Current guidance version: 30\n");
+      expect(JSON.parse(marker).guidanceVersion).toBe(30);
+      expect(inspection.capabilities?.guidanceVersion).toBe(30);
+      for (const version of [25, 26, 27, 28, 29, 30]) {
         expect(updates).toContain(
           `<!-- simple-changelogs-guidance-update version="${version}"`
         );

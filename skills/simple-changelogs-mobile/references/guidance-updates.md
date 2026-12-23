@@ -32,6 +32,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 27
 - Guidance 28
 - Guidance 29
+- Guidance 30
 
 ## Guidance 1
 
@@ -427,3 +428,9 @@ No workflow changes.
 ## Guidance 29
 
 See onboarding and surface design. No backfill.
+
+<!-- simple-changelogs-guidance-update version="30" kinds="capability" backfill="not-needed" summary="Optional localization reuses current translations and flags stale copy. No backfill." -->
+## Guidance 30
+
+See [localization](localization.md). No new policy or surfaces.
+Store fields retain their own approval and limits.

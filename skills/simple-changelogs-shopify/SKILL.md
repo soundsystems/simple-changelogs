@@ -7,7 +7,7 @@ compatibility: Requires Git, Bun 1.3 or later and an already authorized Shopify 
 
 # Simple Changelogs for Shopify Themes
 
-Current guidance version: 29
+Current guidance version: 30
 
 For multilingual releases, follow [localized release notes](references/localization.md).
 

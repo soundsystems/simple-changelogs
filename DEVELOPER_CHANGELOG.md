@@ -2,11 +2,28 @@
 
 ## Unreleased
 
+## 0.30.0 - 2026-12-23
+
 - Add one byte-synced locale planner, gate, and renderer to all seven
   distributions. Track source fingerprints separately from Markdown note IDs,
   validate enrolled Markdown and CMS through their existing checks, and keep
   Shopify rendering restricted to private verified evidence notes.
 <!-- simple-changelogs-signature agent="Codex" at="2026-12-17T21:54:46Z" -->
+- Use render-faithful Markdown source spans and fingerprints while preserving
+  stable note IDs and normalized query and curation identities. Retain canonical
+  release headings, dates, reference definitions, note paragraphs and hard-break
+  whitespace. Keep standalone canonical blocks and their continuations outside
+  localized note ownership and translation fingerprints, preserving source order
+  in both rendered views. Refuse missing or stale required translations; mark canonical fallback for
+  older notes. Keep Shopify output private and tied to verified-live evidence.
+  Tests cover hard-break preservation; the Bun comparator does not distinguish
+  hard-to-soft break changes in arbitrary translated text.
+<!-- simple-changelogs-signature agent="gpt-6.1-sol" at="2026-12-23T09:48:01-06:00" -->
+
+- Advance source distribution guidance to 30 for optional localization across
+  all seven packages. Keep installed settings and repository policy unchanged;
+  add no automatic backfill, surfaces or publication authority.
+<!-- simple-changelogs-signature agent="gpt-6.1-sol" at="2026-12-23T09:48:01-06:00" -->
 
 ## 0.29.1 - 2026-12-13
 

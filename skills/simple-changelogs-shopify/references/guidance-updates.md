@@ -11,3 +11,9 @@ handoffs or replace a repository's changelog owner.
 ## Guidance 29
 
 No workflow changes.
+
+<!-- simple-changelogs-guidance-update version="30" kinds="capability" backfill="not-needed" summary="Optionally translate private verified-live evidence notes. No automatic backfill." -->
+## Guidance 30
+
+See [localization](localization.md). Saved verified-live notes stay in private
+scratch. No new Shopify access, public history, publication or policy.

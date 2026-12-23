@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "distributions": [
-    { "name": "simple-changelogs", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-cms", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-mobile", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-shopify", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-skill-maintainer", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-web", "guidanceVersion": 29 },
-    { "name": "simple-changelogs-web-cms", "guidanceVersion": 29 }
+    { "name": "simple-changelogs", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-cms", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-mobile", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-shopify", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-skill-maintainer", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-web", "guidanceVersion": 30 },
+    { "name": "simple-changelogs-web-cms", "guidanceVersion": 30 }
   ]
 }
