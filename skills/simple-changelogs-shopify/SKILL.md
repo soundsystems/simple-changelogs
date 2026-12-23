@@ -9,6 +9,8 @@ compatibility: Requires Git, Bun 1.3 or later and an already authorized Shopify 
 
 Current guidance version: 29
 
+For multilingual releases, follow [localized release notes](references/localization.md).
+
 Use one changelog-owning distribution per repository. This distribution
 is a read-only Shopify evidence companion with its own private theme notes,
 not a second owner of root history, versions or release tags. A headless

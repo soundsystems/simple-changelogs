@@ -123,6 +123,19 @@ const copies = (
 // copies legitimately differ by their own distribution name, so they stay
 // hand-edited and are compared modulo that name instead.
 const syncRules = (): SyncRule[] => [
+  ...["localize.ts", "lib/localization.ts", "lib/locale-policy.ts"].flatMap(
+    (path) =>
+      copies(
+        `${TOOLING_SCRIPTS}/${path}`,
+        selectableDistributions,
+        `scripts/${path}`
+      )
+  ),
+  ...copies(
+    skillPath(FULL, "references/localization.md"),
+    selectableDistributions,
+    "references/localization.md"
+  ),
   ...copies(
     `${TOOLING_SCRIPTS}/lib/full-self-drive.ts`,
     changelogDistributions,
@@ -328,10 +341,13 @@ const checkedDirectory = (name: string, path: string): Stats => {
     }
     entry = entryAt(name);
   }
-  if (entry?.isSymbolicLink()) {
+  if (entry === undefined) {
+    throw new Error(`Refusing missing directory ${path}`);
+  }
+  if (entry.isSymbolicLink()) {
     throw symlinkRefusal(path);
   }
-  if (!entry?.isDirectory()) {
+  if (!entry.isDirectory()) {
     throw new Error(
       `Refusing to write through ${path}, which is not a directory`
     );

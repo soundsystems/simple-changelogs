@@ -19,6 +19,8 @@ import {
   signatureDate,
 } from "./lib/changelog-parse.ts";
 
+import { LOCALE_POLICY } from "./lib/locale-policy.ts";
+import { localizationDistribution, localize } from "./lib/localization.ts";
 import { MobileError, mobileNotes } from "./lib/mobile.ts";
 
 const USAGE = `Usage: query.ts <command> [options]
@@ -886,18 +888,46 @@ const curationReports = (
   ];
 };
 
+async function localizationReports(repo: string): Promise<CheckFileReport[]> {
+  const path = join(repo, LOCALE_POLICY);
+  try {
+    const owner = await localizationDistribution(import.meta.dir);
+    const result = await localize(repo, owner, { kind: "check" });
+    if (!(result.enabled && result.work && result.problems)) {
+      return [];
+    }
+    return [
+      extraReport(path, [
+        ...result.problems,
+        ...result.work.map(
+          ({ source, locale, id, status }) =>
+            `${source}/${locale}: ${id} (${status})`
+        ),
+      ]),
+    ];
+  } catch (error) {
+    return [
+      extraReport(path, [
+        error instanceof Error ? error.message : String(error),
+      ]),
+    ];
+  }
+}
+
 const runCheck = (
   options: CliOptions,
   logs: LoadedLog[],
   notes: ParsedReleaseNotes | null,
   policy: Policy | string,
-  storeNotes: CheckFileReport[] = []
+  storeNotes: CheckFileReport[] = [],
+  localized: CheckFileReport[] = []
 ): { exitCode: number; output: string } => {
   const customer = logs.find((loaded) => loaded.log === "customer")?.parsed;
   const files = [
     ...logs.map(checkFileReport),
     ...curationReports(options.repo, customer, notes, policy),
     ...storeNotes,
+    ...localized,
   ];
   const problems = files.reduce(
     (sum, report) => sum + checkProblemCount(report),
@@ -1330,17 +1360,19 @@ const run = async (argv: string[]): Promise<number> => {
       return 0;
     }
     case "check": {
-      const [notes, policy, storeNotes] = await Promise.all([
+      const [notes, policy, storeNotes, localized] = await Promise.all([
         loadReleaseNotes(options.repo),
         readRepoPolicy(options.repo),
         storeNoteReports(options.repo),
+        localizationReports(options.repo),
       ]);
       const { exitCode, output } = runCheck(
         options,
         logs,
         notes,
         policy,
-        storeNotes
+        storeNotes,
+        localized
       );
       process.stdout.write(`${output}\n`);
       return exitCode;
