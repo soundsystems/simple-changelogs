@@ -178,67 +178,130 @@ changelog distribution's `references/curation.md` documents the conventions;
 the CMS-only distribution has no curated layer, and its operator-surface rules
 live in `references/cms-surface.md`.
 
-## Install
+## Install and update
 
-Development happens on GitLab at
-<https://gitlab.com/soundsystems/simple-changelogs>, and a read-only mirror is
-kept in sync at <https://github.com/soundsystems/simple-changelogs>. Install
-from the mirror: the Skills CLI stores a source without its host and later
-re-resolves it as GitHub shorthand, so an install from the mirror records
-`sourceType: github` and `skills update` works, while an install from GitLab
-cannot be updated in place. The commands below therefore use the mirror; the
-installed tree is byte-identical either way.
+Development happens on [GitLab](https://gitlab.com/soundsystems/simple-changelogs).
+The read-only [GitHub mirror](https://github.com/soundsystems/simple-changelogs)
+contains the same release trees and is the recommended Skills CLI source.
+Prefer a reviewed release tag or full commit over a moving branch. The Skills
+CLI records GitHub source identity in its lock file for future updates.
 
-List names and discovery descriptions without installing:
+### Recommended layout
 
-```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs --list
+One shared install. One history owner per project.
+
+Use a version-pinned installation per host or filesystem shared by the agents
+that use it. On a typical workstation, the Skills CLI shared root
+is `~/.agents/skills/`. Some agents discover that root directly (recent
+Skills CLI versions treat Codex as a universal target); others need their
+own skill directory linked to the shared distribution. This is a local layout, not a repository requirement.
+
+| Layer | What belongs there |
+| --- | --- |
+| Shared installation | The selected, self-contained skill directories from an exact release; directly discovered or shared through supported symbolic links (or Windows directory junctions) |
+| Repository | One selected changelog owner, its confirmed policy, canonical histories, source/destination rules, branding, and any authorized localization configuration |
+| Exception | A repository-local pinned distribution, or a deliberately maintained fork, when CI needs an exact self-contained tool or the project genuinely changes the workflow |
+
+A host can have several distributions available globally for different
+projects. Do not load all of them for one project: choose the one owner in the
+distribution table above. A Liquid theme may additionally use the scoped
+Shopify companion; it never owns the root history or release handoff.
+
+For example, a studio with a product site and a publishing dashboard:
+
+```text
+shared skills (v0.30.0)
+  simple-changelogs-web      <- Codex direct + Claude link
+  simple-changelogs-web-cms  <- Codex direct + Claude link
+
+studio-site/        selects web
+studio-dashboard/   selects web-cms
 ```
 
-Install one changelog distribution interactively:
+The site owns its public history; the dashboard keeps public notes and
+authenticated operator notes separate. Both share the same release pin.
+
+A link in an agent directory is not another copy of the skill. Updating its
+real target updates every consumer that still links to it. A copied or
+repository-vendored distribution is independent and will not follow a global
+update. Check direct discovery and actual links rather than assuming them
+from the install summary.
+Separate Windows, WSL and other Linux filesystems require separate installs
+unless the actual, supported link targets resolve to a common installation.
+Do not link a WSL runtime to a Windows skill merely because both can see the
+same drive; verify path resolution and Bun/Git execution in the consuming
+environment.
+
+### Install a reviewed release
+
+List the distributions without installing; replace the example tag with the
+release you have reviewed. If checking release provenance, verify the tag's
+peeled commit (or the full commit used as the pin) against the canonical
+GitLab release and compare the installed tree.
 
 ```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs
+git ls-remote --tags https://github.com/soundsystems/simple-changelogs.git 'refs/tags/v0.30.0*'
+bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.30.0' --list
 ```
 
-Examples for every narrower distribution:
+Install the distribution you need globally and target only the agent
+integrations you actually use. For example, to make the full distribution
+available to Codex and Claude Code:
 
 ```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs-cms
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs-web
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs-mobile
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs-web-cms
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs-skill-maintainer
+bunx skills --version
+bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.30.0' \
+  --skill simple-changelogs --agent codex --agent claude-code -g -y
 ```
 
-For a non-interactive project install to every detected agent:
+Use the distribution names above for web, CMS, mobile, web+CMS or skill
+maintenance. Use `pnpx` instead of `bunx` if preferred. Avoid `--all`, wildcard
+agent targets and `--copy` when your intent is a shared install. CLI versions
+and platforms can differ or fall back to copying; inspect the real paths.
+Use a reviewed Skills CLI version in automation. A deliberate copy is
+appropriate when a target cannot use links, but it must be updated separately.
 
-```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs \
-  --skill simple-changelogs-web \
-  --agent '*' \
-  -y
-```
+### Update and verify
 
-Add `-g` for a global install. Use `pnpx` instead of `bunx` if preferred. Agent
-targets can be explicit:
+1. Identify the shared directory and all existing consumer links or copies.
+   Read their current source pins and selected distributions. Preserve any
+   local modifications; do not overwrite a divergent fork or active worktree.
+2. Review and verify the exact next release. Retain the previous skill
+   directories, installer lock entries and link targets for rollback. Use the
+   same explicit pinned `skills add` command (with the new approved tag) for
+   the existing distribution names and actual agents only. Do not assume an
+   unqualified `skills update` advances a release pin.
+3. Verify the shared files against the approved release's distribution tree
+   (or a verified release archive), the lock ref and folder hash where
+   available, and the real consumer paths. On POSIX, for example:
 
-```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs --agent codex -g -y
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs --agent claude-code -g -y
-bunx skills add https://github.com/soundsystems/simple-changelogs --skill simple-changelogs --agent cursor -g -y
-```
+   ```sh
+   ls -ld ~/.agents/skills/simple-changelogs ~/.claude/skills/simple-changelogs
+   (cd ~/.claude/skills/simple-changelogs && pwd -P)
+   grep 'Current guidance version:' ~/.agents/skills/simple-changelogs/SKILL.md
+   bun ~/.agents/skills/simple-changelogs/scripts/setup.ts inspect \
+     --repo . --task-mode read --json
+   ```
 
-Install a branch or tag with an explicit Git ref:
+   For direct-discovery agents, the shared root itself is the installed
+   skill; no second link is required. Inspect an agent-specific link only
+   when that integration actually uses one. On Windows PowerShell, inspect
+   `Get-Item -Force` on the corresponding agent directory and its `LinkType` and `Target`, and run the selected
+   distribution's setup helper against a real project using native Bun.
+   Use `git ls-tree -r <verified-commit>:skills/<distribution>` in a verified
+   source checkout to compare Git blob identifiers (and modes), or compare
+   files with a verified archive. The read-only helper checks policy and
+   distribution selection; it is not an installation checksum.
 
-```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs.git#<branch-or-tag> \
-  --skill simple-changelogs
-```
+4. If a CLI copied instead of linking, keep the verified copy until it can
+   safely be reconciled to the shared source. Do not delete an unknown
+   directory. On failure restore the previous files, lock evidence and link
+   topology, then reverify. New agent sessions may need to reload discovery.
 
-Do not install both `simple-changelogs-web` and `simple-changelogs-cms` to model
-one repository. Select `simple-changelogs-web-cms`; it owns the combined policy
-and prevents duplicate classification or writes.
+Installing new files does not acknowledge repository guidance, change
+settings, enable localization, backfill history, or authorize publication.
+Keep those decisions separate from runtime upgrades. The setup checkpoint
+below explains the first subsequent write.
 
 ## Distribution selection in a repository
 
@@ -349,19 +412,80 @@ only availability; it does not override a repo-local distro or explicit
 repository instructions. When selection conflicts, agents stop before writing
 instead of running two workflows.
 
+A saved guidance checkpoint is a repository decision, not the installed
+release number. A new release may report intervening guidance and questions
+during read-only inspection; answer applicable questions before a subsequent
+write, choose whether to keep existing settings or review the changes, and
+never advance the saved guidance merely because skill files were upgraded.
+Historical backfill is separately authorized.
+
+Localization is opt-in for verified destination locales. Guidance 30 makes
+localization available without changing canonical history. Add
+`.simple-changelogs-locales.json` and its per-source/locale files only for an
+approved project and scope, follow the selected distribution's localization
+reference, use read-only `localize.ts plan` to find missing or stale entries,
+and verify `localize.ts check` before rendering authorized destinations.
+Keep older history out of coverage unless backfill was approved, preserve
+human translations, and never turn internal operator or developer notes into
+public release notes. Installing a release does not make or send translations.
+
 ## First-write onboarding
 
-Every changelog distribution includes a deterministic, non-TTY
-`scripts/setup.ts` helper. A write-capable task runs inspection before changing
-history; read-only questions and previews pass `--task-mode read` and never
-write policy.
+### New repo? First run.
+
+No config file to copy, no setup ceremony before you start coding. Open the
+repository in a supported agent, select its changelog owner, and ask for a
+release note or a changelog setup. A global install makes the skill
+discoverable to the configured agent; it is not a background hook that runs
+on `git init` or every new repository. Once invoked, the skill inspects the
+repository before its first write and detects missing policy, existing
+history, actual destinations and applicable saved defaults.
+
+```text
+new repo + first changelog task
+  -> inspect (no writes)
+  -> choose a setup
+  -> confirm the policy receipt
+  -> continue the original task
+```
+
+Make the routing explicit in the project's agent instructions when your
+harness supports them. For example, a small website's `AGENTS.md` might say:
+
+```md
+Use simple-changelogs-web for customer/developer changelogs,
+release-note drafts and public release history. Inspect before first
+write; keep read-only questions read-only. Use Simple Changes for
+review, integration and publication gates.
+```
+
+The selected owner handles its supported surfaces, not every coding task.
+A CMS-only project routes operator-facing history to the CMS owner instead;
+web+CMS uses the combined owner. An agent can discover the global skill and
+route these tasks, but a prompt is not a deterministic automation hook.
+Pin and run the documented read-only checks in CI if you need guaranteed
+verification independently of agent invocation.
+
+For a project using the globally installed full distribution, check the first
+run yourself:
 
 ```sh
-bun skills/simple-changelogs-web/scripts/setup.ts inspect \
-  --json \
-  --task-mode write \
-  --repo .
+bun ~/.agents/skills/simple-changelogs/scripts/setup.ts inspect --repo . --task-mode write --json
 ```
+
+An unconfigured repo reports `policy.state: absent`,
+`status: needs-input`, `onboardingRequired: true` and `writes: []`.
+The agent offers recommended setup, customization, or run-only preferences.
+Only confirmed choices become durable policy; reusing a developer profile
+does not carry over another project's product, routes or authorization.
+For an existing history, the applicable initial backfill belongs in the
+confirmed setup receipt; for a brand-new history, there is nothing to
+backfill.
+
+Every history-owning distribution includes this deterministic, non-TTY helper.
+Read-only
+questions and previews use `--task-mode read`: no required onboarding and
+no policy writes.
 
 When policy is missing, the agent summarizes detected distribution, histories,
 released headings, established destinations, and applicable global defaults.
@@ -487,40 +611,40 @@ for a new scoped live receipt; no input grants store-write permission.
 
 ## Manual install
 
-Copy only the selected self-contained directory:
+When the Skills CLI cannot provide a shared link, copy only the selected
+self-contained directory from a verified release checkout or archive. For a
+fresh shared install (never overwrite a different existing path):
 
 ```sh
-mkdir -p .agents/skills
-cp -R skills/simple-changelogs-web .agents/skills/
+mkdir -p ~/.agents/skills ~/.claude/skills
+cp -R skills/simple-changelogs-web ~/.agents/skills/
+ln -s ~/.agents/skills/simple-changelogs-web ~/.claude/skills/simple-changelogs-web
 ```
 
-Agent-specific destinations can be used when desired:
+Run these examples from the verified source. Confirm both skill destinations
+are absent before running them; where they exist, use the update/rollback
+procedure above instead. Agents that directly discover the shared root need
+no added link. Adapt other agent paths to their documented skill directories.
+On Windows, a supported directory junction or symbolic link can serve the
+same purpose (for example, PowerShell's `New-Item -ItemType
+Junction` with an absent agent destination and the verified shared
+distribution as its target). Verify the result. If links are unavailable,
+install a separate exact copy and record its pin for future updates.
 
-```sh
-# Codex
-mkdir -p ~/.codex/skills
-cp -R skills/simple-changelogs-web ~/.codex/skills/
+For repository-local reproducibility, prefer installing the exact reviewed
+tag/commit into the project's skill directory from a pinned CI bootstrap.
+If the repository must vendor the tool, copy only the selected
+self-contained distribution into `.agents/skills/`, record its provenance,
+and review the upgrade like any dependency. Use relative links within the
+checkout only where supported; never commit a symlink to a user's home
+directory. Repos that just need different release-note policies or branding
+keep that configuration in the repository and use the shared runtime.
 
-# Claude Code
-mkdir -p ~/.claude/skills
-cp -R skills/simple-changelogs-web ~/.claude/skills/
-
-# Cursor
-mkdir -p .cursor/skills
-cp -R skills/simple-changelogs-web .cursor/skills/
-
-# Hermes
-mkdir -p ~/.hermes/skills
-cp -R skills/simple-changelogs-web ~/.hermes/skills/
-
-# Grok Build
-mkdir -p ~/.grok/skills
-cp -R skills/simple-changelogs-web ~/.grok/skills/
-```
-
-Each installed directory contains its runtime instructions, references, and
-deterministic runtime helper when applicable. It does not contain the
-repository's model adapters, fixtures, contributor tests, or eval protocol.
+Each installed directory contains runtime instructions, references and
+deterministic helpers when applicable. It does not contain repository model
+adapters, fixtures, contributor tests or the eval protocol. Manual copies
+lack an installer-generated lock entry: record and verify their exact source
+ref/commit and hashes independently rather than inventing lock evidence.
 
 ## Development
 
@@ -616,6 +740,15 @@ Put `--pin-parity` before the fork path, and drop the ref, to compare the fork
 with the pinned upstream files themselves: it also catches upstream content
 older than the pin that the fork never received, apart from the intentional
 deltas the fork lists in its `references/fork-maintenance.md`.
+A fork is a separate maintained tool, not another agent-directory link. Global
+upgrades do not update the fork. Check its pinned parity before advancing to
+a reviewed upstream release, distinguish intentional project changes from
+missing upstream content, and port only after preserving project-specific
+policy, audience and delivery behavior. Test that fork's actual entry points
+and release handoff after the port; retain the previous pin and review the
+change before integration. Do not switch a running release workflow to
+another runtime or mutate its policy merely to match the global version.
+
 Repo-local precedence is a documented convention, not a claim that every
 runtime loader deduplicates automatically.
 
