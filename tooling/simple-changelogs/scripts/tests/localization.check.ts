@@ -503,6 +503,92 @@ function markdownPlan(root: string): MarkdownWork[] {
   return JSON.parse(result.stdout.toString()).work;
 }
 
+test("the sparse [2, 5] query note leaves standalone prose and its continuation canonical", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sc-locale-sparse-note-"));
+  await policy(root, "markdown", "CHANGELOG.md");
+  const prose = "Migration applies to every entry.\n  Keep a backup.";
+  const history = `## Unreleased\n\n- Change. <!-- simple-changelogs-id: one -->\n\n${prose}\n`;
+  const parsed = parseChangelog(history, "CHANGELOG.md", undefined, {
+    includeSourceLines: true,
+  });
+  expect(parsed.releases[0]?.entries[0]?.sourceLines).toEqual([2, 5]);
+  await writeFile(join(root, "CHANGELOG.md"), history);
+  expect(markdownPlan(root)[0]?.text).toBe("- Change. ");
+  await translateNote(root, "- Cambio.");
+  const rendered = run(
+    "simple-changelogs-web",
+    "localize.ts",
+    "render",
+    "notes",
+    "es",
+    root
+  );
+  expect(rendered.exitCode).toBe(0);
+  const result = JSON.parse(rendered.stdout.toString());
+  expect(result.releases[0].canonicalBlocks).toEqual([
+    { beforeEntry: 1, text: prose },
+  ]);
+  expect(result.markdown).toBe(`## Unreleased\n\n- Cambio.\n\n${prose}\n`);
+});
+
+test.each([
+  "Migration applies to every entry.",
+  "> Migration applies to every entry.",
+  "---\nMigration applies to every entry.",
+  "```text\nMigration applies to every entry.\n```",
+])(
+  "standalone canonical content ends localization ownership: %s",
+  async (prose) => {
+    const root = await mkdtemp(join(tmpdir(), "sc-locale-ownership-"));
+    await policy(root, "markdown", "CHANGELOG.md");
+    const path = join(root, "CHANGELOG.md");
+    const note =
+      "- Change. <!-- simple-changelogs-id: one -->\n\n  <!-- private: hidden -->\n\n  Details.  \n  More.";
+    const canonical = `${prose}\n  Keep a backup.`;
+    const history = (block: string) => `## Unreleased\n\n${note}\n\n${block}\n`;
+    await writeFile(path, history(canonical));
+    const first = markdownPlan(root);
+    expect(first[0]?.text).toContain("\n\n");
+    expect(first[0]?.text).toContain("Details.  \n  More.");
+    expect(first[0]?.text).not.toContain("Migration");
+    expect(first[0]?.text).not.toContain("Keep a backup");
+    expect(first[0]?.text).not.toContain("hidden");
+    const edited = canonical.replace("Migration", "Canonical migration");
+    await writeFile(path, history(edited));
+    const next = markdownPlan(root);
+    expect(next).toEqual(first);
+    const query = (block: string) =>
+      parseChangelog(history(block), "CHANGELOG.md");
+    expect(query(edited)).toEqual(query(canonical));
+    const curated = (block: string) =>
+      extractCurationSource(history(block), "CHANGELOG.md");
+    expect(curated(edited)).toEqual(curated(canonical));
+    const text = "- Cambio.\n\n  Detalles.  \n  Más.";
+    await translateNote(root, text, next);
+    expect(
+      run("simple-changelogs-web", "localize.ts", "check", root).exitCode
+    ).toBe(0);
+    const rendered = run(
+      "simple-changelogs-web",
+      "localize.ts",
+      "render",
+      "notes",
+      "es",
+      root
+    );
+    expect(rendered.exitCode).toBe(0);
+    const result = JSON.parse(rendered.stdout.toString());
+    expect(result.releases[0].entries).toEqual([
+      { fallback: false, id: "one", sections: [], text },
+    ]);
+    expect(result.releases[0].canonicalBlocks).toEqual([
+      { beforeEntry: 1, text: edited },
+    ]);
+    expect(result.markdown).toContain(`\n\n${edited}\n`);
+    expect(result.markdown).not.toContain("hidden");
+  }
+);
+
 async function translateNote(
   root: string,
   text: string,

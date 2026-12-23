@@ -256,16 +256,30 @@ function referencesIn(lines: CanonicalLine[]) {
 
 function noteSourceLines(
   sourceLines: number[] | undefined,
-  references: Set<number>
+  references: Set<number>,
+  lines: CanonicalLine[]
 ) {
   const first = sourceLines?.[0];
   const last = sourceLines?.at(-1);
   if (first === undefined || last === undefined) {
     throw new Error("Missing canonical note position");
   }
-  // Fill the query parser's blank-line gaps, excluding reference definitions.
+  // Only blank/comment gaps belong to a note; substantive gaps end it.
+  const owned = new Set(sourceLines);
+  let end = first;
+  for (let index = first; index <= last; index += 1) {
+    if (
+      !(references.has(index) || owned.has(index)) &&
+      publicLine(lines[index] as CanonicalLine).trim()
+    ) {
+      break;
+    }
+    if (owned.has(index)) {
+      end = index;
+    }
+  }
   return Array.from(
-    { length: last - first + 1 },
+    { length: end - first + 1 },
     (_, index) => first + index
   ).filter((index) => !references.has(index));
 }
@@ -291,7 +305,6 @@ async function loadMarkdown(raw: string, source: Source) {
           sections: string[];
           sourceLines?: number[];
           stableId?: string;
-          text: string;
         }>;
         sourceLine?: number;
         heading: string;
@@ -303,8 +316,6 @@ async function loadMarkdown(raw: string, source: Source) {
   };
   const { lines } = classifyMarkdown(raw);
   const { links, positions } = referencesIn(lines);
-  // Definitions are not release notes, even after a list item. Mask them
-  // without changing positions before asking the canonical query parser.
   const canonicalNotes = lines
     .map(({ raw: line }, index) => (positions.has(index) ? "" : line))
     .join("\n");
@@ -324,7 +335,7 @@ async function loadMarkdown(raw: string, source: Source) {
     entries: release.entries.map((entry) => ({
       id: entry.stableId ?? null,
       sections: entry.sections,
-      text: noteSourceLines(entry.sourceLines, positions)
+      text: noteSourceLines(entry.sourceLines, positions, lines)
         .map((index) => publicLine(lines[index] as CanonicalLine))
         .join("\n"),
     })),
@@ -342,7 +353,7 @@ async function loadMarkdown(raw: string, source: Source) {
       }
       return {
         entries: release.entries.map(({ sourceLines }) =>
-          noteSourceLines(sourceLines, positions)
+          noteSourceLines(sourceLines, positions, lines)
         ),
         line: release.sourceLine,
       };
@@ -436,7 +447,6 @@ function noteReplacement(
   positions: number[],
   first: number
 ) {
-  // Keep retained definitions from becoming translated paragraph text.
   const hasDefinition =
     positions.length !== (positions.at(-1) ?? first) - first + 1;
   return markdownNote(entry) + (hasDefinition ? "\n" : "");
@@ -492,7 +502,6 @@ function reconstructedMarkdown(
       }
       verifyNote(original, entry, links, problems);
       if (entry.fallback) {
-        // publicLine already preserves spacing and strips metadata.
         continue;
       }
       render[first] = noteReplacement(entry, positions, first);
