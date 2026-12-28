@@ -50,7 +50,7 @@ export async function localizationDistribution(
     typeof marker.distribution !== "string" ||
     !Object.hasOwn(FORMATS, marker.distribution)
   ) {
-    throw new Error("Localization requires a recognized distribution");
+    throw new Error("Unknown distribution");
   }
   return marker.distribution as Distribution;
 }
@@ -66,6 +66,17 @@ const AUDIENCE: Record<Format, string> = {
   markdown: "customers",
   shopify: "private-merchant",
 };
+
+const CONTROL = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+const CREDENTIAL =
+  /(?:bearer\s|(?:authorization|password|token|api[_-]?key|secret)\s*[:=]|shp\w+_|gh[pousr]_|github_pat_|glpat-|sk_live_|https?:\/\/[^/\s]+@)/i;
+
+export const safeOutcome = (note: unknown): note is string =>
+  typeof note === "string" &&
+  note.trim().length > 0 &&
+  note.length <= 250 &&
+  !CONTROL.test(note) &&
+  !CREDENTIAL.test(note);
 
 function loadShopify(raw: string): Release[] {
   const data: unknown = JSON.parse(raw);
@@ -84,13 +95,9 @@ function loadShopify(raw: string): Release[] {
     data.receipt.themeCheck !== "passed" ||
     typeof data.receipt.checkedAt !== "string" ||
     !Array.isArray(data.internal.merchantDraft) ||
-    !data.internal.merchantDraft.every(
-      (value) => typeof value === "string" && value.trim()
-    )
+    !data.internal.merchantDraft.every(safeOutcome)
   ) {
-    throw new Error(
-      "Expected a verified-live Shopify evidence report with merchant draft copy"
-    );
+    throw new Error("Invalid Shopify report or merchant draft");
   }
   const { git } = data.internal;
   return [
@@ -119,7 +126,6 @@ async function loadCms(
   raw: string,
   distribution: Distribution
 ): Promise<Release[]> {
-  // These files are only bundled by the matching distributions.
   const file = distribution === "web-cms" ? "cms-schema.ts" : "schema.ts";
   const { validateCmsChangelog } = (await import(
     join(import.meta.dir, file)
@@ -386,16 +392,15 @@ const loadHistory = async (
 };
 
 function supportedSources(sources: Source[], distribution: Distribution) {
-  const formats = FORMATS[distribution];
-  // A separate owning distribution may be used for another product/stream;
-  // do not silently ignore a source in an owner that cannot read its format.
-  const supported = sources.filter(({ format }) => formats.includes(format));
-  if (supported.length === 0 || supported.length !== sources.length) {
+  if (
+    !sources.length ||
+    sources.some((s) => !FORMATS[distribution].includes(s.format))
+  ) {
     throw new Error(
-      `Localization policy contains formats not owned by ${distribution}; select its actual history owner`
+      `Localization formats not owned by ${distribution}. Check the history owner.`
     );
   }
-  return supported;
+  return sources;
 }
 
 type LocalizedRelease = Release & {
@@ -491,14 +496,14 @@ function reconstructedMarkdown(
     const expected = canonical[releaseIndex];
     const actual = view[releaseIndex];
     if (!(expected && actual)) {
-      throw new Error("Mismatched canonical release position");
+      throw new Error("Release position mismatch");
     }
     for (const [entryIndex, positions] of release.entries.entries()) {
       const entry = actual.entries[entryIndex];
       const original = expected.entries[entryIndex];
       const [first, ...rest] = positions;
       if (!(entry && original) || first === undefined) {
-        throw new Error("Mismatched canonical note position");
+        throw new Error("Note position mismatch");
       }
       verifyNote(original, entry, links, problems);
       if (entry.fallback) {
@@ -530,7 +535,7 @@ function structuredMarkdownBlocks(
   return view.map((release, index) => {
     const template = source.releases[index];
     if (!template) {
-      throw new Error("Mismatched canonical release position");
+      throw new Error("Release position mismatch");
     }
     const end = source.releases[index + 1]?.line ?? source.lines.length;
     const entryLines = new Set(template.entries.flat());
@@ -569,9 +574,7 @@ export async function localize(
   const policy = await readPolicy(root);
   if (!policy) {
     if (request.kind === "render") {
-      throw new Error(
-        "This repository has not configured localized release notes"
-      );
+      throw new Error("Localization is not configured");
     }
     return {
       enabled: false as const,
@@ -585,7 +588,7 @@ export async function localize(
   if (request.kind === "render") {
     const source = supported.find(({ id }) => id === request.source);
     if (!source?.locales.includes(request.locale)) {
-      throw new Error("The requested source and locale are not configured");
+      throw new Error("Unknown source or locale");
     }
     const { releases, links, markdown } = await loadHistory(
       root,

@@ -742,6 +742,9 @@ export interface InspectOptions {
   taskMode?: TaskMode;
 }
 
+const proven = (options: ApplyOptions, key: keyof ApplyOptions) =>
+  Object.hasOwn(options, key) && options[key] === true;
+
 export interface ApplyOptions extends InspectOptions {
   auditVerified?: boolean;
   // A standalone transaction: JSON text, `@path` to a JSON file, or the
@@ -5119,12 +5122,12 @@ const completePartialAudit = async (
       "Completing a stored audit requires repository scope; run-only cannot save audit state.",
     ]);
   }
-  if (!options.auditVerified) {
+  if (!proven(options, "auditVerified")) {
     return blockResult(inspect, [
       "A partial released-history audit can become completed only with --audit-verified.",
     ]);
   }
-  if (!options.confirm) {
+  if (!proven(options, "confirm")) {
     return blockResult(inspect, [
       "Confirmation is required before completing stored audit state.",
     ]);
@@ -5195,10 +5198,10 @@ const guidanceDispositionError = (
   if (options.scope === "run-only") {
     return "Recording a guidance update requires repository scope; run-only cannot acknowledge guidance.";
   }
-  if (!options.confirm) {
+  if (!proven(options, "confirm")) {
     return "Confirmation is required before recording a guidance-update disposition.";
   }
-  if (disposition === "completed" && !options.auditVerified) {
+  if (disposition === "completed" && !proven(options, "auditVerified")) {
     return "A guidance-update backfill can be recorded as completed only with --audit-verified.";
   }
   if (
@@ -5480,7 +5483,7 @@ const updateContextualPreferences = async (
         "Repository policy already records the selected contextual preferences.",
     };
   }
-  if (!options.confirm) {
+  if (!proven(options, "confirm")) {
     return blockResult(inspect, [
       "Confirmation is required before recording contextual repository preferences.",
     ]);
@@ -5553,13 +5556,16 @@ const selectionErrors = (
       "Full web/mobile setup requires --mobile-placement with store-only, mobile-only, web-tabs, or web-page."
     );
   }
-  if (selection.backfillStatus === "completed" && !options.auditVerified) {
+  if (
+    selection.backfillStatus === "completed" &&
+    !proven(options, "auditVerified")
+  ) {
     errors.push(
       "backfillStatus completed requires --audit-verified after the review succeeds."
     );
   }
   const durable = selection.scope !== "run-only";
-  if (durable && !options.confirm) {
+  if (durable && !proven(options, "confirm")) {
     errors.push("Confirmation is required before durable setup writes.");
   }
   if (
@@ -5574,7 +5580,11 @@ const selectionErrors = (
   const needsCms = installed === "cms" || installed === "web-cms";
   if (
     needsCms &&
-    !(options.cmsAuthProven && options.cmsSurfaceProven && options.cmsRoute)
+    !(
+      proven(options, "cmsAuthProven") &&
+      proven(options, "cmsSurfaceProven") &&
+      options.cmsRoute
+    )
   ) {
     errors.push(
       "CMS setup requires --cms-auth-proven, --cms-surface-proven, and an exact --cms-route."
@@ -5992,7 +6002,7 @@ const authoringPreconditionErrors = (options: ApplyOptions): string[] => {
       "apply --authoring requires --scope repository or --scope all-projects; this-run-only answers write nothing."
     );
   }
-  if (!options.confirm) {
+  if (!proven(options, "confirm")) {
     errors.push(
       "Confirmation is required before writing authoring preferences."
     );
@@ -6133,7 +6143,7 @@ const communicationPreconditionErrors = (options: ApplyOptions): string[] => {
       "apply --communication requires --scope repository or --scope all-projects; for one conversation, just use the style and save nothing."
     );
   }
-  if (!options.confirm) {
+  if (!proven(options, "confirm")) {
     errors.push(
       "Confirmation is required before writing the communication setting."
     );
@@ -6641,17 +6651,16 @@ const sharedVersionLinesOption = (
   return parsed as SharedVersionLine[];
 };
 
-export const parseCli = (argv: string[]): ParsedCli => {
-  const [command] = argv;
-  if (command !== "inspect" && command !== "apply") {
-    throw new Error("Usage: setup.ts <inspect|apply> [options]");
-  }
+const parseSetupOptions = (argv: string[]) => {
   const values = new Map<string, string>();
   const flags = new Set<string>();
   for (let index = 1; index < argv.length; index += 1) {
     const name = argv[index];
     if (!name) {
       continue;
+    }
+    if (flags.has(name) || values.has(name)) {
+      throw new Error("Duplicate setup option");
     }
     if (booleanOptionNames.has(name)) {
       flags.add(name);
@@ -6667,6 +6676,15 @@ export const parseCli = (argv: string[]): ParsedCli => {
     values.set(name, value);
     index += 1;
   }
+  return { flags, values };
+};
+
+export const parseCli = (argv: string[]): ParsedCli => {
+  const [command] = argv;
+  if (command !== "inspect" && command !== "apply") {
+    throw new Error("Usage: setup.ts <inspect|apply> [options]");
+  }
+  const { flags, values } = parseSetupOptions(argv);
   const integerValue = (name: string): number | undefined => {
     const value = values.get(name);
     if (value === undefined) {

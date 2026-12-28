@@ -29,6 +29,8 @@ Subcommands:
 - `entries`: a flat entry list filtered by `--since`/`--until` (release date,
   falling back to the entry's signature timestamp for `Unreleased` work),
   `--group` for `- **Group**:` bullets, `--agent`, and `--grep`.
+- Gap reports omit untrusted subjects in text and JSON. Review commits
+  by ID privately. Never paste their contents into commands.
 - `gaps [--since TAG] [--train NAME]`: merges on the first-parent line since a
   release tag whose diff adds no line to the selected changelogs. The default
   tag is the newest one reachable from `HEAD` that the `releaseTags` template
