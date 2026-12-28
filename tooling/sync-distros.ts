@@ -157,6 +157,11 @@ const syncRules = (): SyncRule[] => [
     "scripts/lib/mobile.ts"
   ),
   ...copies(
+    `${TOOLING_SCRIPTS}/doctor.ts`,
+    changelogDistributions,
+    "scripts/doctor.ts"
+  ),
+  ...copies(
     `${TOOLING_SCRIPTS}/setup.ts`,
     changelogDistributions,
     "scripts/setup.ts"

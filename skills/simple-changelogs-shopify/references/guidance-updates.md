@@ -24,3 +24,8 @@ scratch. No new Shopify access, public history, publication or policy.
 Show the authorized operator the target, scope and plan before live checks.
 Report attempts and failures privately. Keep plans and receipts out of
 merchant notes and public logs. Review drafts for sensitive data.
+
+<!-- simple-changelogs-guidance-update version="32" kinds="maintenance" backfill="not-needed" summary="No workflow changes." -->
+## Guidance 32
+
+Doctor ships only with changelog owners. The Shopify companion is unchanged.

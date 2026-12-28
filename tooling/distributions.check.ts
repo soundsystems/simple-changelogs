@@ -50,6 +50,10 @@ const toolingRoot = join(repositoryRoot, "tooling");
 // 334,759, CMS-only 276,110.
 const MAX_GUIDANCE_BYTES = 224 * 1024;
 const MAX_SUPPORT_BYTES = 384 * 1024;
+// The opt-in doctor is not loaded in ordinary use. Cap the diagnostic
+// separately without expanding the existing support budget.
+const DOCTOR_SCRIPT = "scripts/doctor.ts";
+const MAX_DOCTOR_BYTES = 24 * 1024;
 // Localization is opt-in and ships the same runtime to every owner. Its
 // isolated budgets preserve the established caps for all other files.
 const LOCALIZATION_REFERENCE = "references/localization.md";
@@ -257,9 +261,21 @@ for (const {
   const supportBytes = entries
     .filter(
       (entry) =>
-        !(entry.path.endsWith(".md") || LOCALIZATION_SCRIPTS.has(entry.path))
+        !(
+          entry.path.endsWith(".md") ||
+          LOCALIZATION_SCRIPTS.has(entry.path) ||
+          entry.path === DOCTOR_SCRIPT
+        )
     )
     .reduce((sum, entry) => sum + entry.bytes, 0);
+  if (
+    (entries.find(({ path }) => path === DOCTOR_SCRIPT)?.bytes ?? 0) >
+    MAX_DOCTOR_BYTES
+  ) {
+    failures.push(
+      `skills/${directoryName} doctor exceeds its diagnostic budget`
+    );
+  }
   const localeGuidance =
     entries.find(({ path }) => path === LOCALIZATION_REFERENCE)?.bytes ?? 0;
   const localeSupport = entries

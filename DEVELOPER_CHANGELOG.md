@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.32.0 - 2026-12-28
+
+- Run `bun scripts/doctor.ts --repo <repo>` from a changelog owner's
+  directory for a read-only JSON report. Doctor checks known paths,
+  local lock declarations, repository policy and guidance. It does not
+  execute discovered copies or call a network API. Use local storage for
+  all paths, including linked targets. Doctor cannot verify mount types.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T22:28:58Z" -->
+
+- Treat the inventory as partial. Matching metadata covers only `SKILL.md`
+  and `changelog-provider.json`. Verify the full package and actual agent
+  invocation separately. Conflicting lock declarations leave the version
+  unconfirmed. Keep reports local.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T22:28:58Z" -->
+
+- Advance all seven distributions to guidance 32. The six owners share one
+  Doctor script with a separate 24 KiB limit. The Shopify companion gains
+  no diagnostic. Existing settings and released history stay unchanged.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T22:28:58Z" -->
+
 ## 0.31.0 - 2026-12-28
 
 - Update parsers for `query.ts gaps`. Text rows now contain a short commit

@@ -238,7 +238,7 @@ describe("setup inspection", () => {
     });
     expect(inspection.guidanceUpdate).toMatchObject({
       backfillRecommendation: "not-needed",
-      currentVersion: 31,
+      currentVersion: 32,
       questions: ["authoring-models"],
       recordedVersion: 28,
       userPrompt: null,
@@ -246,7 +246,7 @@ describe("setup inspection", () => {
     expect(await readFile(path, "utf8")).toBe(before);
   });
 
-  test("guidance 30 and 31 explain localization and consent without changing guidance-29 policy", async () => {
+  test("guidance 30 through 32 explain localization, consent and Doctor without changing guidance-29 policy", async () => {
     const { config, repo } = await fixture();
     const path = join(repo, ".simple-changelogs.json");
     await writeJson(path, {
@@ -267,7 +267,7 @@ describe("setup inspection", () => {
     });
     expect(inspection.guidanceUpdate).toMatchObject({
       backfillRecommendation: "not-needed",
-      currentVersion: 31,
+      currentVersion: 32,
       questions: ["authoring-models"],
       recordedVersion: 29,
       userPrompt: null,
@@ -286,6 +286,13 @@ describe("setup inspection", () => {
         summary:
           "Setup requires explicit consent. Gap reports omit commit subjects.",
         version: 31,
+      },
+      {
+        backfillRecommendation: "not-needed",
+        kinds: ["capability"],
+        summary:
+          "Doctor checks local copies and guidance without changing them.",
+        version: 32,
       },
     ]);
     expect(inspection.writes).toEqual([]);
@@ -321,16 +328,16 @@ describe("setup inspection", () => {
     expect(inspection.guidanceUpdate).toMatchObject({
       actions: ["walkthrough", "continue", "view-release-notes"],
       backfillRecommendation: "optional",
-      currentVersion: 31,
+      currentVersion: 32,
       headline: "Simple Changelogs has recently been updated.",
       // No authoring sidecar exists yet, so the models question rides along.
       questions: ["release-tags", "emphasize-ui-terms", "authoring-models"],
       recordedVersion: 15,
       releaseNotesPath: "references/guidance-updates.md",
       summaryBullets: [
-        "Compare a simple list with updates grouped by feature in Customize. Your current layout stays unchanged.",
         "Optional localization reuses current translations and flags stale copy. No backfill.",
         "Setup requires explicit consent. Gap reports omit commit subjects.",
+        "Doctor checks local copies and guidance without changing them.",
       ],
       userPrompt:
         "Would you like to preview the affected released history and run a backfill, defer it, or skip it?",
@@ -392,7 +399,7 @@ describe("setup inspection", () => {
     expect(recorded.guidanceUpdate).toBeNull();
     expect(policy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 31,
+      version: 32,
     });
     expect(Object.hasOwn(policy, "releaseTags")).toBe(false);
     expect(after.guidanceUpdate).toBeNull();
@@ -1560,15 +1567,15 @@ describe("setup application", () => {
     expect(blocked.errors.join(" ")).toContain("--mobile-placement");
     expect(configured.status).toBe("configured");
     expect(fullPolicy.mobileReleaseNotePlacement).toBe("store-only");
-    expect((fullPolicy.guidance as Record<string, unknown>).version).toBe(31);
+    expect((fullPolicy.guidance as Record<string, unknown>).version).toBe(32);
     expect(fullPolicy.releaseTags).toBe("v{version}");
 
     // Every distribution shares one guidance number.
     const distributionVersions = [
-      ["web", 31],
-      ["mobile", 31],
-      ["web-cms", 31],
-      ["skill-repository", 31],
+      ["web", 32],
+      ["mobile", 32],
+      ["web-cms", 32],
+      ["skill-repository", 32],
     ] as const;
     const versions = await Promise.all(
       distributionVersions.map(async ([distribution]) => {
@@ -2209,7 +2216,7 @@ describe("distribution and CMS boundaries", () => {
     const policy = await readJson(join(repo, ".simple-changelogs-cms.json"));
 
     expect(inspection.guidanceUpdate).toMatchObject({
-      currentVersion: 31,
+      currentVersion: 32,
       recordedVersion: 1,
     });
     // CMS history has no release, so the notice never asks about tags; it
@@ -2218,7 +2225,7 @@ describe("distribution and CMS boundaries", () => {
     expect(recorded.status).toBe("configured");
     expect(policy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 31,
+      version: 32,
     });
     expect(Object.hasOwn(policy, "releaseTags")).toBe(false);
   });
@@ -2617,7 +2624,7 @@ describe("post-onboarding update paths", () => {
     const { config, repo } = await fixture();
     await writeWebCmsFixture(
       repo,
-      { backfillStatus: "completed", version: 31 },
+      { backfillStatus: "completed", version: 32 },
       { backfillStatus: "completed", version: 1 }
     );
 
@@ -2665,7 +2672,7 @@ describe("post-onboarding update paths", () => {
     const cmsPolicy = await readJson(join(repo, ".simple-changelogs-cms.json"));
     expect(repoPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 31,
+      version: 32,
     });
     expect(cmsPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
@@ -2685,7 +2692,7 @@ describe("post-onboarding update paths", () => {
     const { config, repo } = await fixture();
     await writeWebCmsFixture(
       repo,
-      { backfillStatus: "completed", version: 31 },
+      { backfillStatus: "completed", version: 32 },
       { backfillStatus: "completed", version: 2 }
     );
 
@@ -2710,7 +2717,7 @@ describe("post-onboarding update paths", () => {
         distribution: "web",
         guidance: {
           backfillStatus: kind === "audit" ? "partial" : "completed",
-          version: kind === "audit" ? 31 : 28,
+          version: kind === "audit" ? 32 : 28,
         },
         newReleaseNoteSurfaces: "allow",
         schemaVersion: 1,
@@ -2738,7 +2745,7 @@ describe("post-onboarding update paths", () => {
       expect(saved.writes).toHaveLength(1);
       expect((await readJson(policyPath)).guidance).toEqual({
         backfillStatus: kind === "audit" ? "completed" : "not-applicable",
-        version: 31,
+        version: 32,
       });
     }
   );

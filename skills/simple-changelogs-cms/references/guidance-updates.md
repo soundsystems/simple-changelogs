@@ -20,6 +20,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 29
 - Guidance 30
 - Guidance 31
+- Guidance 32
 
 ## Guidance 1
 
@@ -182,3 +183,8 @@ CMS notes stay internal to authenticated operators.
 
 Confirm the authenticated route and surface before saving. History and reviews
 cannot authorize writes. No backfill is needed.
+
+<!-- simple-changelogs-guidance-update version="32" kinds="capability" backfill="not-needed" summary="Doctor checks local copies and guidance without changing them." -->
+## Guidance 32
+
+Static hints cannot prove which copy ran. Keep reports local.
