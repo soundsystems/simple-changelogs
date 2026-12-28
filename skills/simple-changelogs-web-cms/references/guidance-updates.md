@@ -36,6 +36,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 29
 - Guidance 30
 - Guidance 31
+- Guidance 32
 
 ## Guidance 1
 
@@ -462,3 +463,8 @@ CMS stays internal; public destinations retain existing approval.
 ## Guidance 31
 
 Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize writes.
+
+<!-- simple-changelogs-guidance-update version="32" kinds="capability" backfill="not-needed" summary="Doctor checks local copies and guidance without changing them." -->
+## Guidance 32
+
+Static hints cannot prove which copy ran. Keep reports local.

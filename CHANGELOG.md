@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.32.0 - 2026-12-28
+
+- Use Doctor to see which copy of Simple Changelogs your project appears
+  to use. Spot competing copies or outdated guidance before changing
+  anything. Doctor leaves your files and settings alone. A mention in
+  project instructions cannot confirm which copy your agent ran.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T22:28:58Z" -->
+
+- Run Doctor only on local storage, without network mounts or mapped drives.
+  Keep the report private on your machine because it includes local paths.
+  Doctor is available in all six changelog owners. The Shopify companion
+  stays separate.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T22:28:58Z" -->
+
 ## 0.31.0 - 2026-12-28
 
 - Review the proposed changes before you approve setup or save preferences.

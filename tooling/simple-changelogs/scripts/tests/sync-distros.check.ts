@@ -111,6 +111,9 @@ const EXPECTED_TABLE: Record<string, string[]> = {
   "tooling/simple-changelogs/agents/harnesses.json": EVERY_CHANGELOG.map(
     (name) => `skills/${name}/agents/harnesses.json`
   ),
+  "tooling/simple-changelogs/scripts/doctor.ts": EVERY_CHANGELOG.map(
+    (name) => `skills/${name}/scripts/doctor.ts`
+  ),
   "tooling/simple-changelogs/scripts/handoff.ts": EVERY_CHANGELOG.map(
     (name) => `skills/${name}/scripts/handoff.ts`
   ),
@@ -155,6 +158,7 @@ const CANONICAL_TOOLING_FILES = [
   ...LOCALE_SCRIPTS.map((file) => `tooling/simple-changelogs/scripts/${file}`),
   "tooling/simple-changelogs/agents/harnesses.json",
   "tooling/simple-changelogs/scripts/setup.ts",
+  "tooling/simple-changelogs/scripts/doctor.ts",
   "tooling/simple-changelogs/scripts/handoff.ts",
   "tooling/simple-changelogs/scripts/query.ts",
   "tooling/simple-changelogs/scripts/lib/changelog-parse.ts",
