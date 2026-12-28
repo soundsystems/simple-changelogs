@@ -1,10 +1,8 @@
 # Guidance Updates
 
-This is the canonical user-readable change history for the integer declared in
-`SKILL.md`. Use it to explain what changed before asking about a historical
-audit. These entries do not themselves authorize released-history edits.
-Guidance prompts stop repeating for a version once a disposition is recorded;
-an unanswered prompt records nothing and may be asked again later.
+Explain updates before audits. Entries grant no edit rights.
+Prompts stop once a disposition is recorded. Until then,
+an unanswered prompt records nothing and may recur.
 
 ## Contents
 
@@ -15,11 +13,11 @@ an unanswered prompt records nothing and may be asked again later.
 - Guidance 28
 - Guidance 29
 - Guidance 30
+- Guidance 31
 
 ## Guidance 1 to 24
 
-Earlier checkpoints in brief; the Simple Changelogs `CHANGELOG.md` keeps their
-full history.
+See `CHANGELOG.md` for full history.
 
 <!-- simple-changelogs-guidance-update version="16" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Update checks now explain new capabilities, assess backfill relevance, and offer detailed skill release notes." -->
 <!-- simple-changelogs-guidance-update version="17" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Setup now inventories and verifies real product surfaces before saving destination choices, and full repositories can keep mobile history in app stores only." -->
@@ -66,3 +64,8 @@ See onboarding and surface design. No backfill.
 ## Guidance 30
 
 See [localization](localization.md). No new policy or surfaces.
+
+<!-- simple-changelogs-guidance-update version="31" kinds="behavior" backfill="not-needed" summary="Setup requires explicit consent. Gap reports omit commit subjects." -->
+## Guidance 31
+
+Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize writes.
