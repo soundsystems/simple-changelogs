@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  type Attempt,
   audit,
   type BaselinePlan,
   digest,
@@ -12,6 +13,8 @@ import {
   validatePlan,
 } from "./evidence.ts";
 import { checkAncestry, fromGit, readTheme } from "./read.ts";
+
+const attempts: Attempt[] = [];
 
 function main([mode, store, theme, ...args]: string[]) {
   requireEvidence(
@@ -73,7 +76,8 @@ function main([mode, store, theme, ...args]: string[]) {
     return establishBaseline(
       plan,
       fromGit(repo, plan.reviewed, plan.paths),
-      readTheme
+      readTheme,
+      attempts
     );
   }
   requireEvidence(mode === "verify", "Expected an approved baseline plan");
@@ -83,7 +87,8 @@ function main([mode, store, theme, ...args]: string[]) {
     plan,
     fromGit(repo, plan.baseline.commit, paths),
     fromGit(repo, plan.reviewed, paths),
-    readTheme
+    readTheme,
+    attempts
   );
   if (result.status !== "verified-live") {
     process.exitCode = 1;
@@ -98,7 +103,11 @@ try {
 } catch (error) {
   process.stderr.write(
     `${JSON.stringify({
-      reason: error instanceof SyntaxError ? "Invalid JSON" : String(error),
+      attempts,
+      reason:
+        error instanceof SyntaxError
+          ? "Invalid JSON"
+          : "Verification blocked. Check private plan, target, Git and read access.",
       status: "blocked",
     })}\n`
   );

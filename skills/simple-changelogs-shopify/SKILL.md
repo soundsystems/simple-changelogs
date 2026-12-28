@@ -72,8 +72,10 @@ needs separate review. Pin the digest of this separate plan at approval:
 bun scripts/theme.ts baseline STORE LIVE_ID BASELINE.json APPROVED_PLAN_SHA256 REPO
 ```
 
-Both fresh readbacks must match these Git files. Keep the observation
-and its two read times internal. An `observed-baseline` is **not** a
+Both fresh readbacks must match these Git files. Give the authorized
+operator a private report of both observations with their local UTC check
+completion times, target, scope and digests. Identify any failed or missing read and
+unknown time. Never infer a missing observation. An `observed-baseline` is **not** a
 release, historical proof, a user-facing change or upload authority.
 If it fails, report the mismatch and stop. With no live authorization,
 use only the authorized preview and the historical evidence workflow.
@@ -83,8 +85,16 @@ use only the authorized preview and the historical evidence workflow.
 Use a prior trusted `verified-live` or `observed-baseline` as `baseline`,
 not a receipt assembled from Git. Confirm provenance independently. A digest
 detects changed bytes, not who approved them. Stop if there is no trusted
-baseline. A new theme ID or scope needs a separately reviewed baseline. Keep
-the raw plan and receipts internal. Example structure (placeholders only):
+baseline. A new theme ID or scope needs a separately reviewed baseline. Before each live
+check, show the operator its purpose, exact target, scope, revision, plan
+digest and expected effects. Require explicit approval for that plan.
+Report attempts, checks, drift, preview versus live results, rollback
+reference and evidence location to that operator, including failures.
+Agree on private access and retention before saving the unchanged plan
+and receipts. Never put them in merchant copy or public logs. Review
+every proposed outcome for secrets and personal data before use.
+
+Example structure (placeholders only):
 
 ```json
 {
@@ -115,6 +125,13 @@ CSS or JS paths present in both commits at the theme repository root.
 Additions, deletions, renamed files, extra directories and configuration
 changes are not covered. Do not narrow scope to turn a failure green.
 Never claim that an entire theme was checked.
+
+Approval must cover the verification sequence. Read preview and then live
+even on preview drift. Read live again only after two exact matches. Stop
+on a read error. On failure, report the ordered checks and local UTC
+completion times available in `attempts` or the unverified result. A
+failed attempt proves neither content nor delivery. A preflight failure
+has no read time. Never treat these times as Shopify publication times.
 
 Compare previous Git, reviewed Git, preview and live separately. Report
 `previous` as not yet updated and `drift` as unknown content, not proof

@@ -982,7 +982,7 @@ const git = (repo: string, args: string[]): string => {
   });
   if (!result.success) {
     throw new CliError(
-      `git ${args[0]} failed in ${repo}: ${result.stderr.toString().trim()}`
+      `git ${args[0]} failed (${result.exitCode}). Check local history privately.`
     );
   }
   return result.stdout.toString();
@@ -1102,7 +1102,6 @@ interface GapCommit {
   commit: string;
   date: string;
   parents: string[];
-  subject: string;
 }
 
 interface GapsReport {
@@ -1120,18 +1119,22 @@ const firstParentCommits = (repo: string, range: string, files: string[]) =>
   git(repo, [
     "log",
     "--first-parent",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--no-show-signature",
+    "--no-notes",
     "--diff-merges=first-parent",
     "--no-renames",
     "--relative",
     "--numstat",
-    `--format=${RECORD_SEPARATOR}%H${FIELD_SEPARATOR}%P${FIELD_SEPARATOR}%cI${FIELD_SEPARATOR}%s`,
+    `--format=${RECORD_SEPARATOR}%H${FIELD_SEPARATOR}%P${FIELD_SEPARATOR}%cI`,
     range,
   ])
     .split(RECORD_SEPARATOR)
     .filter((record) => record.trim() !== "")
     .map((record) => {
       const [header = "", ...stats] = record.split("\n");
-      const [commit = "", parents = "", date = "", subject = ""] =
+      const [commit = "", parents = "", date = ""] =
         header.split(FIELD_SEPARATOR);
       const covered = stats.some((line) => {
         const [added, , path] = line.split("\t");
@@ -1147,7 +1150,6 @@ const firstParentCommits = (repo: string, range: string, files: string[]) =>
         covered,
         date: date.slice(0, 10),
         parents: parents.split(" ").filter(Boolean),
-        subject,
       };
     });
 
@@ -1198,11 +1200,10 @@ const gapsReport = async (options: CliOptions): Promise<GapsReport> => {
     checkedMerges: merges.length,
     gaps: merges
       .filter((merge) => !merge.covered)
-      .map(({ commit, date, parents, subject }) => ({
+      .map(({ commit, date, parents }) => ({
         commit,
         date,
         parents,
-        subject,
       })),
     head,
     notes,
@@ -1226,12 +1227,8 @@ const runGaps = async (options: CliOptions): Promise<string> => {
     lines.push(
       "",
       table(
-        ["COMMIT", "DATE", "SUBJECT"],
-        report.gaps.map((gap) => [
-          gap.commit.slice(0, 8),
-          gap.date,
-          gap.subject,
-        ])
+        ["COMMIT", "DATE"],
+        report.gaps.map((gap) => [gap.commit.slice(0, 8), gap.date])
       )
     );
   }

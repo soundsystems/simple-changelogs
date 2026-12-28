@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { file } from "bun";
 import {
+  type Attempt,
   audit,
   digest,
   establishBaseline,
@@ -435,5 +436,62 @@ test("CLI baseline refuses an incomplete pull with its missing path, or a failed
         (target, keys) => readTheme(target, keys, fixture(target, fault).cli)
       )
     ).toThrow(reason);
+  }
+});
+
+test("unsafe merchant notes stop before any theme read", () => {
+  let reads = 0;
+  for (const note of [
+    "Authorization: Bearer FAKE_AUTH_CANARY",
+    "https://fixture:FAKE_AUTH_CANARY@example.invalid",
+    "api_key=FAKE_AUTH_CANARY",
+    "github_pat_FAKE_AUTH_CANARY",
+    "glpat-FAKE_AUTH_CANARY",
+    "sk_live_FAKE_AUTH_CANARY",
+    "Approved\r--confirm",
+    "Review\u202e approved",
+  ]) {
+    expect(() =>
+      audit({ ...plan, visible: { [cart]: note } }, base, reviewed, (t) => {
+        reads += 1;
+        return good(t);
+      })
+    ).toThrow("reviewed one-line outcome");
+  }
+  expect(reads).toBe(0);
+});
+
+test("blocked plan diagnostics omit private arguments", () => {
+  const script = join(
+    import.meta.dir,
+    "../../../../skills/simple-changelogs-shopify/scripts/theme.ts"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [script, "baseline", store, live, "FAKE_AUTH_CANARY", "0".repeat(64), "."],
+    { encoding: "utf8" }
+  );
+  expect(result.status).toBe(1);
+  expect(JSON.parse(result.stderr).attempts).toEqual([]);
+  expect(JSON.parse(result.stderr).status).toBe("blocked");
+  expect(result.stdout + result.stderr).not.toContain("FAKE_AUTH_CANARY");
+});
+
+test("failed second check retains safe ordered evidence, no receipt", () => {
+  const attempts: Attempt[] = [];
+  const read = (target: Target) => {
+    if (attempts.length === 1) {
+      throw new Error("FAKE_AUTH_CANARY");
+    }
+    return { ...good(target), files: base };
+  };
+  expect(() => establishBaseline(firstPlan, base, read, attempts)).toThrow();
+  expect(attempts.map(({ role, state }) => [role, state])).toEqual([
+    ["live", "checked"],
+    ["live", "failed"],
+  ]);
+  expect(JSON.stringify(attempts)).not.toContain("FAKE_AUTH_CANARY");
+  for (const item of attempts) {
+    expect(new Date(item.completedAt).toISOString()).toBe(item.completedAt);
   }
 });

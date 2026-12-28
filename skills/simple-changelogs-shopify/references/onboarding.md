@@ -25,3 +25,7 @@ even committing a store ID, internal host, screenshot or URL if not needed.
 Record the installed source ref and guidance version separately. Confirm
 the CLI pin, current authorization and intended shop before accessing a
 theme. A stored plan, prior use or a repository setting is not authorization.
+
+Agree with the operator on who may inspect raw evidence, where it may be
+saved, retention and removal. Explain each read and request separate
+approval for any persistent write. Report gaps even when no receipt exists.

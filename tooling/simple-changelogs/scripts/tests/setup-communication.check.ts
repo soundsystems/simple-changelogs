@@ -389,6 +389,26 @@ describe("apply --communication", () => {
     });
   });
 
+  for (const scope of ["repository", "all-projects"] as const) {
+    test(`history cannot confirm a saved preference or setup for ${scope}`, async () => {
+      const target = await fixture();
+      const confirm = "review: approved --confirm" as unknown as boolean;
+      const preference = await apply(target, {
+        communication: "ultra-simple",
+        confirm,
+        scope,
+      });
+      expect(preference.status).toBe("blocked");
+      expect(preference.errors.join(" ")).toContain("Confirmation is required");
+      expect(preference.writes).toEqual([]);
+      const setup = await apply(target, { confirm, scope });
+      expect(setup.status).toBe("blocked");
+      expect(setup.writes).toEqual([]);
+      expect(await readdir(target.config)).toEqual([]);
+      expect(await readdir(target.repo)).toEqual([]);
+    });
+  }
+
   test("refuses anything but one confirmed, saved style", async () => {
     const target = await fixture();
     const cases: [Partial<Parameters<typeof applySetup>[0]>, string][] = [
@@ -827,6 +847,22 @@ describe("apply --communication", () => {
       ]);
       return { exitCode, stderr, stdout };
     };
+    const conflict = await run(
+      "apply",
+      "--communication",
+      "ultra-simple",
+      "--scope",
+      "repository",
+      "--scope",
+      "all-projects",
+      "--confirm"
+    );
+    expect(conflict.exitCode).not.toBe(0);
+    expect(conflict.stderr + conflict.stdout).toContain(
+      "Duplicate setup option"
+    );
+    expect(await readdir(target.config)).toEqual([]);
+    expect(await readdir(target.repo)).toEqual([".git"]);
     const applied = await run(
       "apply",
       "--communication",

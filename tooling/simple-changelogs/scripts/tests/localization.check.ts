@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { markdown as bunMarkdown, spawnSync } from "bun";
+import { file as bunFile, markdown as bunMarkdown, spawnSync } from "bun";
 import { selectableDistributions } from "../../../sync-distros.ts";
 import { parseChangelog } from "../lib/changelog-parse.ts";
 import { extractCurationSource } from "../lib/curation-source.ts";
@@ -141,6 +141,15 @@ for (const distro of selectableDistributions) {
     });
     expect(render.stdout.toString()).not.toContain("sensitive");
     if (distro === "simple-changelogs-shopify") {
+      const path = join(root, "receipt.json");
+      const report = await bunFile(path).json();
+      report.internal.merchantDraft = ["secret=FAKE_AUTH_CANARY"];
+      await writeJson(path, report);
+      const blocked = run(distro, "localize.ts", "plan", root);
+      expect(blocked.exitCode).not.toBe(0);
+      expect(
+        blocked.stdout.toString() + blocked.stderr.toString()
+      ).not.toContain("FAKE_AUTH_CANARY");
       expect(result.audience).toBe("private-merchant");
     }
     if (

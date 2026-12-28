@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { safeOutcome } from "./lib/localization.ts";
+
 export type Hashes = Record<string, string>;
 export interface Target {
   role: "live" | "unpublished";
@@ -239,11 +241,7 @@ function notes(plan: Plan, changed: string[]) {
   const outcomes = new Set<string>();
   for (const [path, note] of Object.entries(plan.visible)) {
     requireEvidence(
-      changed.includes(path) &&
-        typeof note === "string" &&
-        note.trim() &&
-        note.length <= 250 &&
-        !note.includes("\n"),
+      changed.includes(path) && safeOutcome(note),
       "Use a reviewed one-line outcome for a changed file"
     );
     outcomes.add(note.trim());
@@ -283,11 +281,34 @@ export interface BaselinePlan {
   store: string;
 }
 
+export interface Attempt {
+  completedAt: string;
+  role: Target["role"];
+  state: "checked" | "failed" | "mismatch";
+}
+
+function observeCheck<T>(
+  attempts: Attempt[],
+  role: Target["role"],
+  check: () => T,
+  matches: (result: T) => boolean
+): T {
+  let state: Attempt["state"] = "failed";
+  try {
+    const result = check();
+    state = matches(result) ? "checked" : "mismatch";
+    return result;
+  } finally {
+    attempts.push({ completedAt: new Date().toISOString(), role, state });
+  }
+}
+
 // A fresh observation is not evidence that a deployment took place.
 export function establishBaseline(
   plan: BaselinePlan,
   git: Hashes,
-  read: ReadTheme
+  read: ReadTheme,
+  attempts: Attempt[] = []
 ): Baseline {
   requireEvidence(
     plan.operation === "baseline" &&
@@ -326,7 +347,10 @@ export function establishBaseline(
     digest: expected,
     files: git,
     liveReads: 2,
-    readbacks: [observe(), observe()],
+    readbacks: [
+      observeCheck(attempts, "live", observe, () => true),
+      observeCheck(attempts, "live", observe, () => true),
+    ],
     schema: "shopify-theme-v1",
     scope: "pinned-files-only",
     status: "observed-baseline",
@@ -344,7 +368,8 @@ export function audit(
   plan: Plan,
   base: Hashes,
   reviewed: Hashes,
-  read: ReadTheme
+  read: ReadTheme,
+  attempts: Attempt[] = []
 ) {
   const paths = validatePlan(plan);
   requireEvidence(
@@ -370,7 +395,12 @@ export function audit(
     theme: plan.live,
   };
   const snapshot = (target: Target) =>
-    inspect(target, paths, read(target, paths), base, reviewed);
+    observeCheck(
+      attempts,
+      target.role,
+      () => inspect(target, paths, read(target, paths), base, reviewed),
+      (result) => result.exact
+    );
   const preview = snapshot(previewTarget);
   const firstLive = snapshot(liveTarget);
   const internal = {

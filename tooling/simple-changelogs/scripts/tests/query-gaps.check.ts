@@ -19,7 +19,7 @@ afterEach(async () => {
 
 interface GapsJson {
   checkedMerges: number;
-  gaps: { commit: string; date: string; parents: string[]; subject: string }[];
+  gaps: { commit: string; date: string; parents: string[] }[];
   head: string;
   notes: string[];
   since: { commit: string; tag: string; template: string | null };
@@ -49,8 +49,9 @@ const gapsJson = async (repo: string, args: string[] = []) => {
   return JSON.parse(result.stdout) as GapsJson;
 };
 
-const subjects = (report: GapsJson): string[] =>
-  report.gaps.map((gap) => gap.subject);
+// Resolve fixture labels here only. Production never requests commit text.
+const subjects = (report: GapsJson, git: (...args: string[]) => string) =>
+  report.gaps.map((gap) => git("show", "-s", "--format=%s", gap.commit));
 
 // A repository whose main line holds merges that add a customer entry, add
 // only a developer entry, touch no changelog, and only delete a changelog
@@ -150,29 +151,55 @@ describe("query gaps", () => {
     });
     expect(both.head).toBe(git("rev-parse", "HEAD"));
     expect(both.checkedMerges).toBe(4);
-    expect(subjects(both)).toEqual([
+    expect(subjects(both, git)).toEqual([
       "Merge branch 'removal'",
       "Merge branch 'silent'",
     ]);
     expect(both.uncheckedCommits).toBe(1);
     expect(both.notes.join("\n")).toContain("1 first-parent commits");
-    expect(subjects(customer)).toEqual([
+    expect(subjects(customer, git)).toEqual([
       "Merge branch 'removal'",
       "Merge branch 'silent'",
       "Merge branch 'developer'",
     ]);
-    expect(subjects(developer)).toEqual([
+    expect(subjects(developer, git)).toEqual([
       "Merge branch 'removal'",
       "Merge branch 'silent'",
       "Merge branch 'customer'",
     ]);
-    const [gap] = both.gaps;
+    const [gap, second] = both.gaps;
     expect(gap?.parents).toHaveLength(2);
     expect(gap?.date).toMatch(DAY_PATTERN);
     expect(text.exitCode).toBe(0);
     expect(text.stdout).toContain("Since v1.10.0");
     expect(text.stdout).toContain("2 of 4 merges add no lines");
-    expect(text.stdout).toContain("Merge branch 'silent'");
+    expect(text.stdout).not.toContain("Merge branch");
+    if (!second) {
+      throw new Error("Expected the second gap");
+    }
+    expect(text.stdout).toContain(second.commit.slice(0, 8));
+  });
+
+  test("hostile history and diffs cannot inject records or commands", async () => {
+    const { git, repo } = await historyRepo();
+    const marker = "FAKE_AUTH_CANARY";
+    const attack = `${marker} \u001e --confirm $(touch injected)`;
+    git("checkout", "-qb", "untrusted");
+    await writeFile(join(repo, "diff.txt"), attack);
+    git("add", "diff.txt");
+    git("commit", "-qm", attack);
+    git("checkout", "-q", "main");
+    git("merge", "--no-ff", "-qm", attack, "untrusted");
+    const head = git("rev-parse", "HEAD");
+    const report = await gapsJson(repo);
+    const plain = await runQuery(["gaps", "--repo", repo]);
+    expect(plain.exitCode).toBe(0);
+    expect(report.gaps[0]?.commit).toBe(head);
+    expect(report.checkedMerges).toBe(5);
+    expect(plain.stdout).toContain(head.slice(0, 8));
+    expect(JSON.stringify([plain, report])).not.toContain(marker);
+    expect(git("status", "--porcelain")).toBe("");
+    expect(git("rev-parse", "HEAD")).toBe(head);
   });
 
   test("starts after an explicit tag and notes one HEAD does not contain", async () => {
