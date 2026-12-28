@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.31.0 - 2026-12-28
+
+- Update parsers for `query.ts gaps`. Text rows now contain a short commit
+  ID and date. JSON drops `gaps[].subject` and retains `commit`, `date` and
+  `parents`. Git errors omit raw stderr and the repository path.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
+- Reject duplicate setup options. Confirmation, audit verification and CMS
+  proof flags must be explicit boolean `true` properties on the options
+  object. Inherited values and truthy strings no longer count as consent
+  or proof.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
+- Report blocked Shopify checks with ordered attempts and local UTC check
+  times when available. These times do not establish publication. Screen
+  merchant outcomes for control characters and credential patterns before
+  verification and when loading drafts for localization. Review copy for
+  sensitive data before use.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
+- Advance all seven distributions to guidance 31. Existing repository
+  settings and released history stay unchanged. No backfill is needed.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
 ## 0.30.0 - 2026-12-23
 
 - Add one byte-synced locale planner, gate, and renderer to all seven

@@ -27,6 +27,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 28
 - Guidance 29
 - Guidance 30
+- Guidance 31
 
 ## Guidance 1
 
@@ -344,3 +345,8 @@ No workflow changes.
 ## Guidance 30
 
 See [localization](localization.md). No new policy or surfaces.
+
+<!-- simple-changelogs-guidance-update version="31" kinds="behavior" backfill="not-needed" summary="Setup requires explicit consent. Gap reports omit commit subjects." -->
+## Guidance 31
+
+Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize writes.

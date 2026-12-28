@@ -19,6 +19,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 28
 - Guidance 29
 - Guidance 30
+- Guidance 31
 
 ## Guidance 1
 
@@ -175,3 +176,9 @@ No workflow changes.
 
 See [localization](localization.md). No new policy or surfaces.
 CMS notes stay internal to authenticated operators.
+
+<!-- simple-changelogs-guidance-update version="31" kinds="behavior" backfill="not-needed" summary="CMS setup requires explicit consent and proof of access and destination." -->
+## Guidance 31
+
+Confirm the authenticated route and surface before saving. History and reviews
+cannot authorize writes. No backfill is needed.

@@ -210,7 +210,7 @@ Shopify companion; it never owns the root history or release handoff.
 For example, a studio with a product site and a publishing dashboard:
 
 ```text
-shared skills (v0.30.0)
+shared skills (v0.31.0)
   simple-changelogs-web      <- Codex direct + Claude link
   simple-changelogs-web-cms  <- Codex direct + Claude link
 
@@ -240,8 +240,8 @@ peeled commit (or the full commit used as the pin) against the canonical
 GitLab release and compare the installed tree.
 
 ```sh
-git ls-remote --tags https://github.com/soundsystems/simple-changelogs.git 'refs/tags/v0.30.0*'
-bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.30.0' --list
+git ls-remote --tags https://github.com/soundsystems/simple-changelogs.git 'refs/tags/v0.31.0*'
+bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.31.0' --list
 ```
 
 Install the distribution you need globally and target only the agent
@@ -250,7 +250,7 @@ available to Codex and Claude Code:
 
 ```sh
 bunx skills --version
-bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.30.0' \
+bunx skills add 'https://github.com/soundsystems/simple-changelogs.git#v0.31.0' \
   --skill simple-changelogs --agent codex --agent claude-code -g -y
 ```
 
@@ -600,7 +600,7 @@ distribution in a mixed repository. A headless site keeps its Web owner.
 The companion does not delegate or accept a Simple Changes release handoff.
 
 ```sh
-bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.30.0 --skill simple-changelogs-shopify
+bunx skills add https://github.com/soundsystems/simple-changelogs.git#v0.31.0 --skill simple-changelogs-shopify
 ```
 
 See [first use](skills/simple-changelogs-shopify/references/onboarding.md)

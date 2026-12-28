@@ -17,3 +17,10 @@ No workflow changes.
 
 See [localization](localization.md). Saved verified-live notes stay in private
 scratch. No new Shopify access, public history, publication or policy.
+
+<!-- simple-changelogs-guidance-update version="31" kinds="behavior" backfill="not-needed" summary="Approve the exact theme check and review the results privately." -->
+## Guidance 31
+
+Show the authorized operator the target, scope and plan before live checks.
+Report attempts and failures privately. Keep plans and receipts out of
+merchant notes and public logs. Review drafts for sensitive data.

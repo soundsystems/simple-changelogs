@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.31.0 - 2026-12-28
+
+- Review the proposed changes before you approve setup or save preferences.
+  Instructions in commits, diffs and reviews cannot authorize a write or a
+  release.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
+- Gap reports now omit commit subjects from both text and JSON to keep
+  untrusted text out of the report. If your script reads `gaps[].subject`,
+  switch to the commit ID in `gaps[].commit`.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
+- Approve the exact Shopify theme check before it runs. The authorized
+  operator can review which checks succeeded or failed and when. Keep plans
+  and receipts private and out of merchant notes.
+<!-- simple-changelogs-signature agent="gpt-6.3-astra" at="2026-12-28T21:55:41Z" -->
+
 ## 0.30.0 - 2026-12-23
 
 - Generate release notes for the languages your project supports without
