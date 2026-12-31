@@ -8,7 +8,7 @@ Simple Changelogs is an agent-neutral family of release-history skills. Choose
 one changelog-owning distribution for a repository so agents load only the
 audiences and release surfaces that exist there.
 
-For a private CMS activity log, see [Recent activity](skills/simple-changelogs-cms/references/recent-activity.md). The optional restore and backfill helpers require a host integration. They do not collect edits or change your database on install.
+For a private CMS activity log, see [Recent activity](skills/simple-changelogs-cms/references/recent-activity.md). Choose Off (less usage/tokens), Log only, Log + private activity page (more usage/tokens), or Page + Undo (most usage/tokens). These hints describe setup work. The optional restore and backfill helpers require a host integration. They do not collect edits or change your database on install.
 
 ## What it writes
 

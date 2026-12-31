@@ -58,11 +58,17 @@ const EXPECTED_TABLE: Record<string, string[]> = {
       EVERY_SELECTABLE.map((name) => `skills/${name}/scripts/${file}`),
     ])
   ),
+  "skills/simple-changelogs-cms/references/recent-activity.md": [
+    `skills/${WEB_CMS}/references/recent-activity.md`,
+  ],
   "skills/simple-changelogs-cms/schemas/cms-changelog.schema.json": [
     `skills/${WEB_CMS}/schemas/cms-changelog.schema.json`,
   ],
   "skills/simple-changelogs-cms/schemas/repo-policy.schema.json": [
     `skills/${WEB_CMS}/schemas/repo-policy.schema.json`,
+  ],
+  "skills/simple-changelogs-cms/scripts/lib/recent-activity.ts": [
+    `skills/${WEB_CMS}/scripts/lib/recent-activity.ts`,
   ],
   "skills/simple-changelogs-cms/scripts/lib/schema.ts": [
     `skills/${WEB_CMS}/scripts/lib/cms-schema.ts`,

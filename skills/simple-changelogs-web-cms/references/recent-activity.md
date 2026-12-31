@@ -2,6 +2,17 @@
 
 Only when explicitly requested, design and test this capability in the host application. Never enable it during changelog setup. Release history explains product changes; **Recent activity** answers “who changed this content and can I restore it?” Never write events to Git, a changelog, public feed, analytics, or a build artifact. Installing this skill provides guidance and a pure restore planner, not durable storage, a route, or permission to deploy.
 
+## Choose the scope once per site
+
+When setting up CMS capabilities or when the owner asks, offer the choices below. For an existing site show its current mode. Only an explicit choice changes it. Record the choice in the host’s reviewed, server-only configuration, not the release-note policy. No opt-in carries to another site. Use the exported activityOptions and activityFeatures in the planner. Treat unknown modes as off.
+
+- **Off (less usage/tokens)**: no new capture, routes or restores.
+- **Log only**: capture successful operations privately, with no new UI.
+- **Log + private activity page (more usage/tokens)**: also build the protected list, item details, comparisons and filters. No restore endpoint.
+- **Page + Undo (most usage/tokens)**: also provide preview and guarded confirmation for eligible actions.
+
+These are relative implementation costs, not billing estimates or per-save AI calls. Apply the same short cost hints when offering other UI work. Enforce permissions at the server, including direct URLs and mutations. Keep an unavailable feature off until its dependencies pass. Downgrading hides controls immediately without erasing retained data. Existing evidence import is a separate reviewed operation. Verify a real reversible workflow before expanding a rollout.
+
 ## Inventory before implementation
 
 Trace every write path (including scripts, APIs, imports, background jobs and autosaves) to its canonical store and readers. Produce a coverage table with action, actor source, transaction boundary, affected fields, dependencies, permission, inverse, expiry and test. Mark unsupported paths explicitly. No silent gaps.

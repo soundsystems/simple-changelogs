@@ -4,6 +4,24 @@ const windowMs = 30 * 24 * 60 * 60 * 1000;
 const valid = (s: string) => typeof s === "string" && s.trim().length > 0;
 const time = (n: number) => Number.isSafeInteger(n) && n >= 0;
 
+export const activityOptions = [
+  { id: "off", label: "Off (less usage/tokens)" },
+  { id: "log", label: "Log only" },
+  { id: "page", label: "Log + private activity page (more usage/tokens)" },
+  { id: "undo", label: "Page + Undo (most usage/tokens)" },
+] as const;
+export type ActivityMode = (typeof activityOptions)[number]["id"];
+
+// Site policy controls capability, not user authorization. A missing or
+// unrecognized policy must never expose a new route or allow a mutation.
+export function activityFeatures(mode: unknown) {
+  return {
+    capture: mode === "log" || mode === "page" || mode === "undo",
+    surface: mode === "page" || mode === "undo",
+    undo: mode === "undo",
+  };
+}
+
 export interface ChangeUnit {
   afterRef: string;
   afterRevision: string;
@@ -25,7 +43,7 @@ interface Context {
   canRestore: (unit: ChangeUnit) => boolean;
   current: (unit: ChangeUnit) => { revision: string; ref: string } | null;
   dependenciesReady: (unit: ChangeUnit) => boolean;
-  enabled: boolean;
+  mode: ActivityMode;
   now: number;
   tenant: string;
 }
@@ -56,9 +74,11 @@ export function planRestore(
   ctx: Context
 ) {
   if (
-    ctx.enabled !== true ||
-    !valid(ctx.actor) ||
-    !valid(ctx.tenant) ||
+    !(
+      activityFeatures(ctx.mode).undo &&
+      valid(ctx.actor) &&
+      valid(ctx.tenant)
+    ) ||
     record.tenant !== ctx.tenant ||
     !valid(record.event) ||
     record.mode !== "restore"

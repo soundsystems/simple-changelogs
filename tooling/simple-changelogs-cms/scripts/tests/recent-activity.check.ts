@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import {
   type Activity,
+  activityFeatures,
+  activityOptions,
   type ChangeUnit,
   type Evidence,
   planRestore,
@@ -25,7 +27,7 @@ const ctx = {
   canRestore: () => true,
   current: () => ({ ref: "v2", revision: "2" }),
   dependenciesReady: () => true,
-  enabled: true,
+  mode: "undo" as const,
   now: 2,
   tenant: "test",
 };
@@ -69,7 +71,7 @@ test("restore fields only, not the entire document", () => {
 });
 test("expiry is exclusive; reject missing permission, stale state, dependencies or identity", () => {
   for (const override of [
-    { enabled: false },
+    { mode: "off" as const },
     { actor: "" },
     { tenant: "other" },
     { now: 0 },
@@ -144,5 +146,41 @@ test("historical observations cannot become active undo or invent authors", () =
     const conflicting = previewBackfill("test", 6, [row, changed], prior);
     expect(conflicting.rows).toHaveLength(0);
     expect(conflicting.conflicts).toHaveLength(1);
+  }
+});
+
+test("logging, private page and undo have independent opt-in boundaries", () => {
+  expect(activityOptions.map((o) => o.id)).toEqual([
+    "off",
+    "log",
+    "page",
+    "undo",
+  ]);
+  expect(activityOptions[0].label).toContain("less usage/tokens");
+  expect(activityOptions[2].label).toContain("more usage/tokens");
+  for (const mode of [undefined, null, true, "unknown", "off"]) {
+    expect(activityFeatures(mode)).toEqual({
+      capture: false,
+      surface: false,
+      undo: false,
+    });
+  }
+  expect(activityFeatures("log")).toEqual({
+    capture: true,
+    surface: false,
+    undo: false,
+  });
+  expect(activityFeatures("page")).toEqual({
+    capture: true,
+    surface: true,
+    undo: false,
+  });
+  expect(activityFeatures("undo")).toEqual({
+    capture: true,
+    surface: true,
+    undo: true,
+  });
+  for (const mode of ["off", "log", "page"] as const) {
+    expect(planRestore(event, [unit.id], { ...ctx, mode }).ok).toBe(false);
   }
 });
