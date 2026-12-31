@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.33.0 - 2026-12-31
+
+- CMS teams can now plan a private Recent activity view. Preview a restore without losing later changes to other fields, and distinguish old snapshots from confirmed edits. Your site needs its own storage and controls before anyone can undo a change.
+<!-- simple-changelogs-signature agent="OpenAI Codex" at="2026-12-31T18:24:35Z" -->
+
 ## 0.32.0 - 2026-12-28
 
 - Use Doctor to see which copy of Simple Changelogs your project appears

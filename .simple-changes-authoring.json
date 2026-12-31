@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "roles": {
+    "review": {
+      "harness": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "escalateOnFindings": "xhigh",
+      "extensions": {
+        "capDecision": "ask"
+      }
+    }
+  },
+  "harnesses": {}
+}

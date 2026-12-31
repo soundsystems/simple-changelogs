@@ -37,6 +37,8 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 30
 - Guidance 31
 - Guidance 32
+- Guidance 33
+- CMS Guidance 3
 
 ## Guidance 1
 
@@ -468,3 +470,13 @@ Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize write
 ## Guidance 32
 
 Static hints cannot prove which copy ran. Keep reports local.
+
+<!-- simple-changelogs-guidance-update version="33" kinds="capability" backfill="not-needed" summary="Plan private CMS edits, evidence imports and selective undo on request." -->
+## Guidance 33
+
+[Recent activity](recent-activity.md) is opt-in. It does not import content into release notes or enable storage.
+
+<!-- simple-changelogs-cms-guidance-update version="3" kinds="capability" backfill="not-needed" summary="Keep optional runtime activity separate from the operator changelog." -->
+## CMS Guidance 3
+
+See [Recent activity](recent-activity.md). No automatic history changes.

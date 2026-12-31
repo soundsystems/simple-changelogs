@@ -36,6 +36,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 30
 - Guidance 31
 - Guidance 32
+- Guidance 33
 
 ## Guidance 1
 
@@ -447,3 +448,8 @@ Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize write
 ## Guidance 32
 
 Static hints cannot prove which copy ran. Keep reports local.
+
+<!-- simple-changelogs-guidance-update version="33" kinds="maintenance" backfill="not-needed" summary="No workflow changes for this distribution." -->
+## Guidance 33
+
+No workflow changes for this distribution.

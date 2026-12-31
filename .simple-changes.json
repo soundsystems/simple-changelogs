@@ -5,7 +5,7 @@
   "execGuard": ["bun", "tooling/exec-guard.ts"],
   "guidance": {
     "disposition": "accepted",
-    "version": 33
+    "version": 35
   },
   "handoffTiming": "automatic",
   "productionDeploy": "ask",

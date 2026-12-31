@@ -29,3 +29,8 @@ merchant notes and public logs. Review drafts for sensitive data.
 ## Guidance 32
 
 Doctor ships only with changelog owners. The Shopify companion is unchanged.
+
+<!-- simple-changelogs-guidance-update version="33" kinds="maintenance" backfill="not-needed" summary="No workflow changes for this distribution." -->
+## Guidance 33
+
+No workflow changes for this distribution.

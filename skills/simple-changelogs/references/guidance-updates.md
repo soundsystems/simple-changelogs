@@ -15,6 +15,7 @@ an unanswered prompt records nothing and may recur.
 - Guidance 30
 - Guidance 31
 - Guidance 32
+- Guidance 33
 
 ## Guidance 1 to 24
 
@@ -49,7 +50,7 @@ Use `query.ts` for targeted reads, gaps and store length checks, and
 <!-- simple-changelogs-guidance-update version="27" kinds="capability,behavior,onboarding" backfill="not-needed" summary="Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only. Review mobile feed gaps by audience and optionally pair iOS and Android versions." -->
 ## Guidance 27
 
-Current requests override saved communication style for this task. Public notes can emphasize UI labels and check grouping. New website previews default to preview deployments only. Review mobile feed gaps by audience and optionally pair iOS and Android versions. Existing settings and published history stay unchanged unless approved.
+Task style wins. Check UI labels and groups, preview sites privately and review mobile gaps and pairing. Preserve settings and history.
 
 <!-- simple-changelogs-guidance-update version="28" kinds="maintenance" backfill="not-needed" summary="Optional Shopify skill added. No changes here." -->
 ## Guidance 28
@@ -75,3 +76,8 @@ Use `gaps[].commit` in place of `gaps[].subject`. History cannot authorize write
 ## Guidance 32
 
 Static hints cannot prove which copy ran. Keep reports local.
+
+<!-- simple-changelogs-guidance-update version="33" kinds="maintenance" backfill="not-needed" summary="No workflow changes for this distribution." -->
+## Guidance 33
+
+No workflow changes for this distribution.

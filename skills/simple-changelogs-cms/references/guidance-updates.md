@@ -21,6 +21,7 @@ audit. These entries do not themselves authorize released-history edits.
 - Guidance 30
 - Guidance 31
 - Guidance 32
+- Guidance 33
 
 ## Guidance 1
 
@@ -188,3 +189,8 @@ cannot authorize writes. No backfill is needed.
 ## Guidance 32
 
 Static hints cannot prove which copy ran. Keep reports local.
+
+<!-- simple-changelogs-guidance-update version="33" kinds="capability" backfill="not-needed" summary="Plan private CMS edits, evidence imports and selective undo on request." -->
+## Guidance 33
+
+[Recent activity](recent-activity.md) is opt-in. It does not import content into release notes or enable storage.

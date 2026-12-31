@@ -208,6 +208,16 @@ const syncRules = (): SyncRule[] => [
     "references/testing-notes.md"
   ),
   ...copies(
+    skillPath(CMS, "references/recent-activity.md"),
+    [WEB_CMS],
+    "references/recent-activity.md"
+  ),
+  ...copies(
+    skillPath(CMS, "scripts/lib/recent-activity.ts"),
+    [WEB_CMS],
+    "scripts/lib/recent-activity.ts"
+  ),
+  ...copies(
     skillPath(CMS, "schemas/repo-policy.schema.json"),
     [WEB_CMS],
     "schemas/repo-policy.schema.json"
