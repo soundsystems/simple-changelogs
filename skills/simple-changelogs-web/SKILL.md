@@ -19,7 +19,7 @@ Requires Git for repository work; bundled TypeScript helpers require Bun 1.3 or
 later, and `scripts/check-fork-sync.sh` requires a POSIX shell. When one is
 missing, report it instead of improvising the helper's work by hand.
 
-Current guidance version: 32
+Current guidance version: 33
 
 Run read-only `bun scripts/doctor.ts --repo <repo>` from the skill directory.
 Use local storage only, no network mounts or mapped drives. Keep reports

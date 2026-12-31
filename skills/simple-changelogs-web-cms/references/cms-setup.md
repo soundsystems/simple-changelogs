@@ -9,7 +9,7 @@ does not copy this skill's prose.
 {
   "schemaVersion": 1,
   "guidance": {
-    "version": 2,
+    "version": 3,
     "backfillStatus": "completed"
   },
   "changelogPath": "CMS_CHANGELOG.json",

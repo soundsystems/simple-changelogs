@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.33.0 - 2026-12-31
+
+- CMS and Web + CMS now include opt-in modes, a pure restore planner and evidence import preview. The planner rejects stale revisions, expired restores and incomplete batches. The host must enforce authorization, transactions, asset retention and audit storage. No customer events belong in release notes.
+<!-- simple-changelogs-signature agent="OpenAI Codex" at="2026-12-31T18:24:35Z" -->
+
 ## 0.32.0 - 2026-12-28
 
 - Run `bun scripts/doctor.ts --repo <repo>` from a changelog owner's

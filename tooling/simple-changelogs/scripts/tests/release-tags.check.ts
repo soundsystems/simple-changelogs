@@ -1551,7 +1551,7 @@ describe("release tags in the guidance-update notice", () => {
 
     for (const [index, [distribution, recorded]] of cases.entries()) {
       expect(inspections[index]?.guidanceUpdate).toMatchObject({
-        currentVersion: 32,
+        currentVersion: 33,
         questions: [
           "release-tags",
           ...(distribution === "skill-repository"
@@ -1596,15 +1596,15 @@ describe("release tags in the guidance-update notice", () => {
       inspect(cms, "cms"),
     ]);
 
-    expect(web.guidanceUpdate?.currentVersion).toBe(32);
+    expect(web.guidanceUpdate?.currentVersion).toBe(33);
     expect(web.guidanceUpdate?.questions).toEqual(["emphasize-ui-terms"]);
     expect(operator.guidanceUpdate).toMatchObject({
-      currentVersion: 32,
+      currentVersion: 33,
       recordedVersion: 7,
       summaryBullets: [
-        "Optional localization reuses current translations and flags stale copy. No backfill.",
         "CMS setup requires explicit consent and proof of access and destination.",
         "Doctor checks local copies and guidance without changing them.",
+        "Plan private CMS edits, evidence imports and selective undo on request.",
       ],
       userPrompt: null,
     });
@@ -1629,7 +1629,7 @@ describe("release tags in the guidance-update notice", () => {
     // Both tracks are behind a later checkpoint, so the notice exists, but a
     // policy already at 25 is never asked the release-tag question again.
     expect(inspection.guidanceUpdate).toMatchObject({
-      currentVersion: 32,
+      currentVersion: 33,
       recordedVersion: 25,
     });
     expect(inspection.guidanceUpdate?.questions).toEqual([
@@ -1802,13 +1802,13 @@ describe("release tags in the guidance-update notice", () => {
     expect(answeredPolicy.releaseTags).toBe("v{version}");
     expect(answeredPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 32,
+      version: 33,
     });
     expect(withoutAnswer.status).toBe("configured");
     expect(Object.hasOwn(silentPolicy, "releaseTags")).toBe(false);
     expect(silentPolicy.guidance).toEqual({
       backfillStatus: "not-applicable",
-      version: 32,
+      version: 33,
     });
     expect(after.guidanceUpdate).toBeNull();
   });
@@ -2280,7 +2280,7 @@ describe("unified guidance 25 and release-tag guidance", () => {
     ) as { distributions: { guidanceVersion: number; name: string }[] };
     expect(
       manifest.distributions.map(({ guidanceVersion }) => guidanceVersion)
-    ).toEqual([32, 32, 32, 32, 32, 32, 32]);
+    ).toEqual([33, 33, 33, 33, 33, 33, 33]);
     const snapshots = await Promise.all(
       Object.entries(DISTRIBUTION_DIRECTORIES).map(
         async ([distribution, directory]) => {
@@ -2300,10 +2300,10 @@ describe("unified guidance 25 and release-tag guidance", () => {
       )
     );
     for (const { inspection, marker, skill, updates } of snapshots) {
-      expect(skill).toContain("Current guidance version: 32\n");
-      expect(JSON.parse(marker).guidanceVersion).toBe(32);
-      expect(inspection.capabilities?.guidanceVersion).toBe(32);
-      for (const version of [25, 26, 27, 28, 29, 30, 31, 32]) {
+      expect(skill).toContain("Current guidance version: 33\n");
+      expect(JSON.parse(marker).guidanceVersion).toBe(33);
+      expect(inspection.capabilities?.guidanceVersion).toBe(33);
+      for (const version of [25, 26, 27, 28, 29, 30, 31, 32, 33]) {
         expect(updates).toContain(
           `<!-- simple-changelogs-guidance-update version="${version}"`
         );

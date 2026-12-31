@@ -18,11 +18,14 @@ Requires Git for repository work; the bundled setup and validation helpers
 require Bun 1.3 or later. When one is missing, report it instead of improvising
 the helper's work by hand.
 
-Current guidance version: 32
+Current guidance version: 33
 
 Run read-only `bun scripts/doctor.ts --repo <repo>` from the skill directory.
 Use local storage only, no network mounts or mapped drives. Keep reports
 local. Static hints cannot prove invocation.
+
+For explicit CMS edit history, undo or evidence backfill requests only, see
+[Recent activity](references/recent-activity.md). This is not release history.
 
 For multilingual releases, follow [localized release notes](references/localization.md).
 
